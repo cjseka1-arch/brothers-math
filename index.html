@@ -1764,8 +1764,8 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
     var s = getScore("sea"), b = getScore("bot");
     document.getElementById("home-sea-stat").textContent = "진주 " + s + "개";
     document.getElementById("home-bot-stat").textContent = "에너지 " + b + "개";
-    document.getElementById("sea-pearls").textContent = s;
-    document.getElementById("bot-bolts").textContent = b;
+    document.getElementById("sea-pearls").textContent = getSpare("sea");
+    document.getElementById("bot-bolts").textContent = getSpare("bot");
 
     document.getElementById("sea-streak-n").textContent = streaks.sea;
     document.getElementById("sea-streak").classList.toggle("show", streaks.sea >= 2);
