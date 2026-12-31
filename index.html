@@ -640,6 +640,62 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
 .lv-badge.lv10 { background: linear-gradient(90deg, #ff5e7e, #ffd859, #5de0c9); border-color: #fff; color: #1d0c24; }
 .fighter-ava.t-myth { border-color: #ffd859; box-shadow: 0 0 22px rgba(255,216,89,0.85), 0 0 14px rgba(140,225,255,0.65); }
 .fighter-ava.t-high { border-color: #c77dff; box-shadow: 0 0 18px rgba(199,125,255,0.7); }
+/* ===== v9: ROBOT 2-TO-1 & 6-TO-1 MEGA FUSION LAB ===== */
+.action-strip.cols-4 { grid-template-columns: 0.92fr 1.05fr 0.85fr 0.88fr; gap: 5px; }
+.action-strip.cols-4 .act-pill { font-size: 12px; padding: 6px 4px; gap: 2px; white-space: nowrap; }
+.act-pill.fuse-btn { background: linear-gradient(135deg, #e8590c, #d9480f, #c2255c); border-color: #ffd8a8; box-shadow: 0 3px 12px rgba(232,89,12,0.45); }
+.fusion-list { display: grid; grid-template-columns: 1fr; gap: 11px; }
+.fuse-card {
+  border-radius: 20px; padding: 12px;
+  background: linear-gradient(160deg, rgba(44,24,62,0.9), rgba(14,16,36,0.95));
+  border: 2px solid rgba(255,204,102,0.34);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.34);
+}
+.fuse-card.unlocked {
+  border: 2.5px solid transparent;
+  background: linear-gradient(#241338,#111026) padding-box, linear-gradient(120deg,#ff6b6b,#ffd43b,#4dabf7,#b197fc,#ff6b6b) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: mythicBorder 3s linear infinite;
+}
+.fuse-top { display: flex; align-items: center; gap: 11px; }
+.fuse-preview {
+  width: 82px; height: 82px; border-radius: 16px; overflow: hidden; flex-shrink: 0;
+  background: #0d1020; border: 2px solid rgba(255,212,71,0.55); position: relative;
+}
+.fuse-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.fuse-preview.locked img { filter: brightness(0.28) grayscale(0.7); }
+.fuse-preview .q-mark {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 32px; color: #ffe08a; text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+}
+.fuse-info { flex: 1; min-width: 0; }
+.fuse-info h3 { margin: 0 0 3px; font-family: "Jua", "Pretendard", sans-serif; font-size: 17px; color: #fff; }
+.fuse-info p { margin: 0 0 6px; font-size: 12px; color: rgba(255,255,255,0.78); line-height: 1.3; }
+.fuse-recipe { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.ing-chip {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px 3px 3px;
+  border-radius: 999px; background: rgba(0,0,0,0.45); border: 1.5px solid rgba(255,255,255,0.22);
+  font-size: 11.5px; font-family: "Jua", "Pretendard", sans-serif; color: #fff;
+}
+.ing-chip.ready { border-color: #2bd49f; background: rgba(18,90,70,0.55); color: #b8ffe8; }
+.ing-chip.miss { border-color: rgba(255,107,122,0.55); color: #ffb3be; }
+.ing-chip img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; display: block; }
+.fuse-plus { font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; color: #ffd447; }
+.fuse-go {
+  margin-top: 10px; width: 100%; appearance: none; border: none; border-radius: 14px; min-height: 44px;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 15.5px; cursor: pointer;
+  background: linear-gradient(90deg, #ff7b00, #ffd43b, #ff7b00); color: #241100;
+  box-shadow: 0 4px 14px rgba(255,140,0,0.4);
+}
+.fuse-go.done { background: linear-gradient(90deg, #12b886, #38d9a9); color: #03261b; box-shadow: none; }
+.fuse-go:disabled { background: rgba(255,255,255,0.14); color: rgba(255,255,255,0.55); box-shadow: none; cursor: not-allowed; }
+@keyframes fuseShake {
+  0%,100% { transform: scale(1) rotate(0deg); }
+  20% { transform: scale(1.06) rotate(-3deg); }
+  45% { transform: scale(1.12) rotate(3deg); }
+  70% { transform: scale(1.08) rotate(-2deg); }
+}
+.fuse-burst { animation: fuseShake 0.55s ease-out; }
 </style>
 </head>
 <body class="mode-home">
@@ -768,8 +824,9 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
       <button class="mode-tab bot-tab" data-bot-tab="book" type="button">★ 카드<span class="tab-dot" id="bot-up-dot"></span></button>
     </div>
 
-    <div class="action-strip">
+    <div class="action-strip cols-4">
       <button class="act-pill bond-btn" id="bot-bond-btn" type="button">🎯 5·10</button>
+      <button class="act-pill fuse-btn" id="bot-fuse-btn" type="button">🔧 합체</button>
       <button class="act-pill shop-btn" id="bot-shop-btn" type="button">🛒 상점</button>
       <button class="act-pill chest-pill" id="bot-chest-pill" type="button">🎁 0/10</button>
     </div>
@@ -1331,6 +1388,12 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
   function sfxBubblePop(step) { var b = 280 + (step || 0) * 45; playTone(b, b * 2.15, 0.11, "sine", 0, 0.14); buzz(14); }
   function sfxBotCount(step) { var sc = [262,294,330,349,392,440,494,523,587,659,698,784,880,988,1046]; var f = sc[Math.max(0, Math.min(sc.length-1,(step||1)-1))]; playTone(f*0.9, f*1.05, 0.11, "triangle", 0, 0.13); buzz(16); }
   function sfxTransform() { playTone(220,440,0.09,"sawtooth",0,0.06); playTone(440,310,0.08,"square",0.08,0.05); playTone(310,620,0.13,"sawtooth",0.15,0.06); }
+  function sfxFusion() {
+    [180,240,320,440,587,784,1046].forEach(function (f, i) {
+      playTone(f, f * 1.18, 0.14, i % 2 === 0 ? "sawtooth" : "triangle", i * 0.065, 0.075);
+    });
+    try { if (navigator.vibrate) navigator.vibrate([35, 30, 50, 30, 90]); } catch (e) {}
+  }
   function sfxLaunch() { playTone(130,520,0.36,"sawtooth",0,0.08); playNoise(0.32,650,0.04,0.09); }
   function sfxSplash() { playNoise(0.26,1300,0,0.08); playTone(420,900,0.14,"sine",0.02,0.09); }
   function sfxUpgrade(lv) {
@@ -2047,17 +2110,132 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
   function renderSeaBook() { renderBook("sea", SEA_CARDS, "진주", "모은 바다 친구", 90); }
 
   /* ===== BOT MODE ===== */
+  var FUSIONS = [
+    { id: "rescue", name: "레스큐 킹", parts: ["fire", "police"], cost: 10, img: "img/fuse_rescue.jpg", desc: "소방+경찰 최강 구조 합체!", power: "1,200점" },
+    { id: "titan", name: "어스 타이탄", parts: ["excavator", "dump"], cost: 15, img: "img/fuse_titan.jpg", desc: "포크레인+덤프 거인 중장비!", power: "1,500점" },
+    { id: "sonic", name: "갤럭시 소닉", parts: ["racer", "rocket"], cost: 20, img: "img/fuse_sonic.jpg", desc: "슈퍼카+우주로켓 초음속 합체!", power: "1,800점" },
+    { id: "blazecar", name: "블레이즈 드라이버", parts: ["fire", "racer"], cost: 15, img: "img/fuse_blazecar.jpg", desc: "소방+슈퍼카 화염 질주 합체!", power: "1,600점" },
+    { id: "guardbot", name: "실드 디펜더", parts: ["police", "excavator"], cost: 15, img: "img/fuse_guardbot.jpg", desc: "경찰+포크레인 철벽 수호 합체!", power: "1,550점" },
+    { id: "final", name: "울트라 오메가 킹!", parts: ["fire", "police", "excavator", "dump", "racer", "rocket"], cost: 40, img: "img/fuse_final.jpg", desc: "Lv.3 로봇 6대 전원 최종 합체!", power: "9,999점!" }
+  ];
+  function isFused(id) { return lsGetBool("bm_bot_fuse_" + id, false); }
+  function botCardById(id) { return BOT_CARDS.filter(function (c) { return c.id === id; })[0]; }
+
   function renderBotTab(tab) {
     clearNext(); botTab = tab;
     document.querySelectorAll("[data-bot-tab]").forEach(function (b) { b.classList.toggle("active", b.dataset.botTab === tab); });
     var bbt = document.getElementById("bot-bond-btn"); if (bbt) bbt.classList.toggle("active-mode", tab === "bond");
+    var fbb = document.getElementById("bot-fuse-btn"); if (fbb) fbb.classList.toggle("active-mode", tab === "fuse");
     var sbb = document.getElementById("bot-shop-btn"); if (sbb) sbb.classList.toggle("active-mode", tab === "shop");
     if (tab === "count") renderBotCount();
     else if (tab === "more") renderBotMore();
     else if (tab === "seq") renderBotSeq();
     else if (tab === "bond") renderBotBond();
+    else if (tab === "fuse") renderBotFuse();
     else if (tab === "shop") renderShop("bot");
     else renderBotBook();
+  }
+
+  /* ===== MEGA FUSION LAB (Requires Lv.3+ on EVERY ingredient robot!) ===== */
+  function openFusionModal(fx, isNew) {
+    var bg = document.getElementById("modal-bg"), box = document.getElementById("modal-box");
+    box.className = "modal-box bot-theme lv3-box"; box.innerHTML = "";
+    var h = el("div", "display", isNew ? "⚡💥 메가 합체 대성공!!" : "★ 완성된 합체 로봇!");
+    h.style.fontSize = "17px"; h.style.color = "#ffd859"; h.style.marginBottom = "20px";
+    box.appendChild(h);
+
+    var pwrap = el("div", "modal-pic-wrap");
+    pwrap.appendChild(el("div", "modal-ring r-myth"));
+    var crest = el("div", "modal-crest", fx.parts.length === 6 ? "👑 6대 궁극 합체!" : "⚡ 합체 완료!");
+    crest.style.background = "linear-gradient(90deg,#ff7b00,#ffd43b,#ff5e7e)"; crest.style.color = "#201000";
+    pwrap.appendChild(crest);
+    var pic = el("div", "modal-pic tier-lv10 shine-on" + (isNew ? " fuse-burst" : ""));
+    var im = document.createElement("img"); im.src = fx.img; im.alt = fx.name; pic.appendChild(im);
+    pwrap.appendChild(pic); box.appendChild(pwrap);
+
+    box.appendChild(el("h3", "modal-title", fx.name));
+    box.appendChild(el("div", "modal-stars", fx.parts.length === 6 ? "★★★★★★★★★★" : "★★★★★★"));
+    box.appendChild(el("p", "modal-sub", fx.desc));
+
+    var st = el("div", "modal-stats");
+    var c1 = el("div", "stat-chip"); c1.appendChild(el("small", "", "합체 파워")); c1.appendChild(el("strong", "", fx.power));
+    var c2 = el("div", "stat-chip"); c2.appendChild(el("small", "", "합체 대수")); c2.appendChild(el("strong", "", fx.parts.length + "대"));
+    st.appendChild(c1); st.appendChild(c2); box.appendChild(st);
+
+    var ok = el("button", "primary-btn", isNew ? "와아! 출동!" : "닫기");
+    ok.type = "button"; ok.onclick = closeModal; box.appendChild(ok);
+    bg.classList.add("open");
+    if (isNew) { sfxFusion(); burstConfetti(true, false); setTimeout(function () { playVoice("v_b_evo"); }, 420); }
+    else { sfxTransform(); }
+  }
+
+  function renderBotFuse() {
+    var stage = document.getElementById("bot-stage"); stage.innerHTML = "";
+    var spare = getSpare("bot");
+    var fusedCount = FUSIONS.filter(function (f) { return isFused(f.id); }).length;
+
+    var ws = el("div", "wallet-strip");
+    var w1 = el("div", "wallet-box"); w1.appendChild(el("small", "", "쓸 수 있는 에너지")); w1.appendChild(el("strong", "", spare + "개"));
+    var w2 = el("div", "wallet-box"); w2.appendChild(el("small", "", "완성한 합체")); w2.appendChild(el("strong", "", fusedCount + " / " + FUSIONS.length));
+    var w3 = el("div", "wallet-box"); w3.appendChild(el("small", "", "합체 조건")); w3.appendChild(el("strong", "", "Lv.3+"));
+    ws.appendChild(w1); ws.appendChild(w2); ws.appendChild(w3); stage.appendChild(ws);
+
+    var note = el("div", "feedback", "★ 카드에서 재료 로봇을 모두 Lv.3 이상 올리면 합체할 수 있어요!");
+    note.style.marginBottom = "10px"; note.style.fontSize = "13.5px";
+    stage.appendChild(note);
+
+    var list = el("div", "fusion-list");
+    FUSIONS.forEach(function (fx) {
+      var done = isFused(fx.id);
+      var allReady = fx.parts.every(function (pid) { return isUnlocked("bot", pid) && getLv("bot", pid) >= 3; });
+      var card = el("div", "fuse-card" + (done ? " unlocked" : ""));
+
+      var top = el("div", "fuse-top");
+      var pv = el("div", "fuse-preview" + (done ? "" : " locked"));
+      var im = document.createElement("img"); im.src = fx.img; im.alt = fx.name; pv.appendChild(im);
+      if (!done) pv.appendChild(el("div", "q-mark", "?"));
+      top.appendChild(pv);
+
+      var info = el("div", "fuse-info");
+      info.appendChild(el("h3", "", done ? fx.name : (fx.parts.length === 6 ? "??? (6대 궁극 합체)" : fx.name)));
+      info.appendChild(el("p", "", fx.desc));
+      top.appendChild(info);
+      card.appendChild(top);
+
+      var rec = el("div", "fuse-recipe");
+      fx.parts.forEach(function (pid, idx) {
+        var bc = botCardById(pid);
+        var open = isUnlocked("bot", pid);
+        var lv = open ? getLv("bot", pid) : 0;
+        var ok = open && lv >= 3;
+        var ch = el("span", "ing-chip " + (ok ? "ready" : "miss"));
+        var ti = document.createElement("img"); ti.src = ok ? cardImg("bot", bc, lv) : bc.img; ch.appendChild(ti);
+        ch.appendChild(document.createTextNode(bc.name + (ok ? " Lv." + lv + "✓" : open ? " Lv." + lv + "/3" : " 잠김")));
+        rec.appendChild(ch);
+        if (idx < fx.parts.length - 1) rec.appendChild(el("span", "fuse-plus", "+"));
+      });
+      card.appendChild(rec);
+
+      var btn = el("button", "fuse-go" + (done ? " done" : ""),
+        done ? "★ 합체 로봇 크게 보기!"
+          : !allReady ? "재료 로봇 Lv.3 모두 필요!"
+          : spare < fx.cost ? ("에너지 " + fx.cost + "개 필요 (지금 " + spare + ")")
+          : ("⚡ 지금 합체하기! (에너지 " + fx.cost + ")"));
+      btn.type = "button";
+      btn.disabled = !done && (!allReady || spare < fx.cost);
+      btn.onclick = function () {
+        if (done) { openFusionModal(fx, false); return; }
+        if (!allReady || getSpare("bot") < fx.cost) return;
+        lsSet("bm_bot_spent", getSpent("bot") + fx.cost);
+        lsSet("bm_bot_fuse_" + fx.id, "1");
+        updateScoreUI();
+        renderBotFuse();
+        openFusionModal(fx, true);
+      };
+      card.appendChild(btn);
+      list.appendChild(card);
+    });
+    stage.appendChild(list);
   }
 
   /* ===== SHOP (Gacha + Live Themes + Boss Gear) ===== */
@@ -2391,6 +2569,7 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
   document.getElementById("sea-boss-btn").addEventListener("click", function () { renderSeaTab("boss"); });
   document.getElementById("sea-shop-btn").addEventListener("click", function () { sfxBubblePop(3); renderSeaTab("shop"); });
   document.getElementById("bot-bond-btn").addEventListener("click", function () { sfxTransform(); renderBotTab("bond"); });
+  document.getElementById("bot-fuse-btn").addEventListener("click", function () { sfxTransform(); renderBotTab("fuse"); });
   document.getElementById("bot-shop-btn").addEventListener("click", function () { sfxTransform(); renderBotTab("shop"); });
   document.getElementById("sea-chest-pill").addEventListener("click", function () { openChestModal("sea"); });
   document.getElementById("bot-chest-pill").addEventListener("click", function () { openChestModal("bot"); });
