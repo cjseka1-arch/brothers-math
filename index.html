@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>형제 숫자 놀이터</title>
+<style>
+/*
+ * Visual concept (own-look.md):
+ * Two-world toybox portal: deep-sea glowing aquarium (#053449) + metallic robot garage (#1A2536),
+ * edge to edge with crisp tactile controls, custom 3D artwork (6 sea + 6 transforming robot cars),
+ * difficulty tiers, combo streaks, and rich Web Audio synthesis.
+ */
+
+:root {
+  --sea-accent: #ff8f6b;
+  --sea-mint: #5de0c9;
+  --bot-bolt: #ffd447;
+  --bot-cyan: #4cd4ff;
+  --ink: #f8fbff;
+  --ink-soft: rgba(248, 251, 255, 0.80);
+  --radius-xl: 26px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  color: var(--ink);
+  background: #0d1f30;
+  overflow-x: hidden;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+body.mode-sea { background: linear-gradient(170deg, #064863 0%, #042838 58%, #021824 100%); }
+body.mode-bot { background: linear-gradient(170deg, #273955 0%, #151f30 58%, #0c131d 100%); }
+body.mode-home { background: linear-gradient(160deg, #083d54 0%, #12283d 52%, #1d2638 100%); }
+
+.display {
+  font-family: "Jua", "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.ico {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.bubble-bg {
+  position: absolute;
+  bottom: -40px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.28), rgba(93,224,201,0.06));
+  border: 1px solid rgba(255,255,255,0.16);
+  animation: rise linear infinite;
+}
+@keyframes rise {
+  0% { transform: translateY(0) translateX(0); opacity: 0; }
+  15% { opacity: 0.55; }
+  85% { opacity: 0.4; }
+  100% { transform: translateY(-115vh) translateX(14px); opacity: 0; }
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 920px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: calc(10px + var(--safe-t)) 14px calc(24px + var(--safe-b));
+}
+
+.screen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  gap: 11px;
+  min-width: 0;
+}
+.screen.active { display: flex; }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+}
+
+.icon-btn {
+  appearance: none;
+  border: 1.5px solid rgba(255,255,255,0.24);
+  background: rgba(255,255,255,0.12);
+  color: var(--ink);
+  border-radius: 14px;
+  min-width: 46px;
+  height: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 16px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+.icon-btn:active { transform: scale(0.93); background: rgba(255,255,255,0.22); }
+
+.top-center {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.30);
+  border: 1.5px solid rgba(255,255,255,0.20);
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 18px;
+  color: #ffe28a;
+}
+.streak-pill {
+  display: none;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 118, 84, 0.30);
+  border: 1.5px solid rgba(255, 175, 130, 0.65);
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 14px;
+  color: #ffe8d6;
+}
+.streak-pill.show { display: inline-flex; }
+.score-pill.bump { animation: popScale 0.36s ease; }
+
+@keyframes popScale {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* HOME */
+.home-hero { text-align: center; padding: 8px 6px 2px; }
+.home-title {
+  margin: 0;
+  font-size: clamp(31px, 7.2vw, 44px);
+  line-height: 1.15;
+  text-shadow: 0 4px 18px rgba(0,0,0,0.35);
+}
+.home-sub { margin: 5px 0 0; font-size: 15px; color: var(--ink-soft); }
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+  flex: 1;
+  align-content: center;
+}
+@media (min-width: 700px) {
+  .portal-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+}
+
+.portal-card {
+  border: 2px solid rgba(255,255,255,0.22);
+  border-radius: var(--radius-xl);
+  padding: 18px 16px;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 13px;
+  min-height: 210px;
+  transition: transform 0.14s ease;
+  box-shadow: 0 14px 32px rgba(0,0,0,0.28);
+}
+.portal-card:active { transform: scale(0.96); }
+.portal-sea {
+  background: linear-gradient(145deg, #0b6d8e 0%, #063d54 55%, #032231 100%);
+  border-color: rgba(93, 224, 201, 0.45);
+}
+.portal-bot {
+  background: linear-gradient(145deg, #2e4566 0%, #1d2c42 55%, #111a28 100%);
+  border-color: rgba(255, 212, 71, 0.45);
+}
+.portal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.age-badge {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 15px;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+.portal-sea .age-badge { background: rgba(93,224,201,0.26); color: #dcfff8; }
+.portal-bot .age-badge { background: rgba(255,212,71,0.24); color: #fff2be; }
+.portal-stat { font-family: "Jua", "Pretendard", sans-serif; font-size: 16px; color: #ffe28a; }
+.portal-title { margin: 0; font-size: clamp(25px, 5.8vw, 31px); line-height: 1.15; }
+.portal-desc { margin: 5px 0 0; font-size: 14px; color: var(--ink-soft); line-height: 1.45; }
+
+.portal-cast {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.mini-ava {
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255,255,255,0.28);
+  background: rgba(0,0,0,0.25);
+}
+.mini-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* DIFFICULTY BAR */
+.diff-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 14px;
+  background: rgba(0,0,0,0.22);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.diff-label {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 14px;
+  color: var(--ink-soft);
+  padding-left: 4px;
+}
+.diff-group {
+  display: flex;
+  gap: 6px;
+}
+.diff-btn {
+  appearance: none;
+  border: 1.5px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.08);
+  color: var(--ink-soft);
+  border-radius: 10px;
+  min-width: 54px;
+  height: 36px;
+  padding: 0 10px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+.diff-btn.active {
+  background: #ffe28a;
+  border-color: #fff6d1;
+  color: #211702;
+}
+.diff-btn.active.hard {
+  background: #ff7b5c;
+  border-color: #ffd0c4;
+  color: #230904;
+}
+
+/* TABS */
+.mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  min-width: 0;
+}
+.mode-tab {
+  appearance: none;
+  border: 1.5px solid rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.09);
+  color: rgba(248,251,255,0.88);
+  border-radius: 14px;
+  min-height: 46px;
+  padding: 5px 3px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 14px;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.mode-tab:active { transform: scale(0.94); }
+.mode-tab.active.sea-tab {
+  background: #ff8f6b;
+  border-color: #ffd0be;
+  color: #1f100b;
+  box-shadow: 0 5px 14px rgba(255,143,107,0.34);
+}
+.mode-tab.active.bot-tab {
+  background: #ffd447;
+  border-color: #fff2be;
+  color: #1c1808;
+  box-shadow: 0 5px 14px rgba(255,212,71,0.32);
+}
+
+/* STAGE */
+.stage {
+  border: 2px solid rgba(255,255,255,0.18);
+  border-radius: var(--radius-xl);
+  padding: 15px 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  flex: 1;
+  min-width: 0;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 14px 30px rgba(0,0,0,0.22);
+}
+body.mode-sea .stage {
+  background: linear-gradient(180deg, rgba(10, 82, 110, 0.64) 0%, rgba(4, 38, 54, 0.76) 100%);
+  border-color: rgba(93,224,201,0.32);
+}
+body.mode-bot .stage {
+  background: linear-gradient(180deg, rgba(38, 55, 82, 0.70) 0%, rgba(16, 24, 38, 0.80) 100%);
+  border-color: rgba(255,212,71,0.30);
+}
+
+.prompt-head { display: flex; align-items: center; gap: 11px; }
+.guide-ava {
+  width: 62px;
+  height: 62px;
+  border-radius: 17px;
+  overflow: hidden;
+  border: 2.5px solid rgba(255,255,255,0.38);
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.28);
+}
+.guide-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.guide-ava.happy { animation: happyJump 0.5s ease; }
+@keyframes happyJump {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-10px) scale(1.08) rotate(-4deg); }
+  70% { transform: translateY(0) scale(1.02) rotate(3deg); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.prompt-text-wrap { min-width: 0; flex: 1; }
+.prompt-q {
+  margin: 0;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(20px, 5vw, 26px);
+  line-height: 1.24;
+  color: #fff;
+}
+.prompt-hint { margin: 3px 0 0; font-size: 13.5px; color: var(--ink-soft); }
+
+/* Ten / Fifteen / Twenty Frame */
+.ten-frame {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 7px;
+  padding: 10px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1.5px solid rgba(255,255,255,0.16);
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+}
+.frame-slot {
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.06);
+  border: 2px dashed rgba(255,255,255,0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.frame-slot.filled-sea {
+  background: radial-gradient(circle at 35% 30%, #e7fffb, #49d9c2 58%, #108a80 100%);
+  border: 2px solid #b5fff2;
+  box-shadow: 0 3px 10px rgba(73,217,194,0.40);
+}
+.frame-slot.filled-sea-ten {
+  background: radial-gradient(circle at 35% 30%, #e5f3ff, #6bbdff 58%, #206bb5 100%);
+  border: 2px solid #c9e6ff;
+}
+.frame-slot.filled-extra {
+  background: radial-gradient(circle at 35% 30%, #fff4db, #ff9975 58%, #c7472a 100%);
+  border: 2px solid #ffd5c6;
+  animation: popScale 0.28s ease;
+}
+.frame-slot.filled-bot {
+  background: radial-gradient(circle at 35% 30%, #fffbe0, #ffd447 58%, #cc8700 100%);
+  border: 2px solid #fff2be;
+  box-shadow: 0 3px 10px rgba(255,212,71,0.40);
+  cursor: pointer;
+}
+.frame-slot.filled-bot-b {
+  background: radial-gradient(circle at 35% 30%, #ffe6ea, #ff708c 58%, #ba2c49 100%);
+  border: 2px solid #ffc7d2;
+  box-shadow: 0 3px 10px rgba(255,112,140,0.40);
+  cursor: pointer;
+}
+.frame-slot.counted {
+  background: radial-gradient(circle at 35% 30%, #e2fbff, #4cd4ff 55%, #0e7bb8 100%) !important;
+  border-color: #c2f2ff !important;
+  box-shadow: 0 4px 12px rgba(76,212,255,0.52) !important;
+  transform: scale(1.06);
+}
+.frame-slot.ghost-hint {
+  border-color: #ffd166;
+  background: rgba(255, 209, 102, 0.16);
+}
+.slot-num {
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(18px, 4.6vw, 24px);
+  color: #062133;
+  font-weight: 700;
+}
+
+.eq-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(27px, 7.2vw, 40px);
+  padding: 9px 12px;
+  border-radius: 17px;
+  background: rgba(0,0,0,0.26);
+  border: 1.5px solid rgba(255,255,255,0.16);
+  flex-wrap: wrap;
+}
+.eq-blank {
+  min-width: 54px;
+  padding: 2px 10px;
+  border-radius: 13px;
+  border: 2.5px dashed #ffd166;
+  background: rgba(255, 209, 102, 0.14);
+  color: #ffe28a;
+  text-align: center;
+}
+.eq-blank.solved {
+  border-style: solid;
+  border-color: #70f0c6;
+  background: rgba(112, 240, 198, 0.24);
+  color: #dffff3;
+}
+
+/* Big number visual for big tens (e.g. 24 + ? = 40) */
+.bar-meter {
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bar-track {
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.34);
+  border: 2px solid rgba(255,255,255,0.20);
+  overflow: hidden;
+  display: flex;
+}
+.bar-part-a { background: linear-gradient(90deg, #49d9c2, #25b0a0); height: 100%; transition: width 0.3s ease; }
+.bar-part-b { background: linear-gradient(90deg, #ff9975, #ff6c4d); height: 100%; transition: width 0.35s ease; }
+.bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.bead-groups {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bead-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 15px;
+  background: rgba(0,0,0,0.24);
+  border: 1.5px solid rgba(255,255,255,0.14);
+}
+.bead-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 20px);
+  gap: 4px;
+  justify-content: center;
+}
+.bead { width: 20px; height: 20px; border-radius: 999px; }
+.bead.a { background: radial-gradient(circle at 35% 30%, #e5fffb, #49d9c2 60%, #108a80); }
+.bead.b { background: radial-gradient(circle at 35% 30%, #fff0ea, #ff8f6b 60%, #c64b29); }
+.bead.c { background: radial-gradient(circle at 35% 30%, #fff4cf, #ffd166 60%, #c98600); }
+.bead.hidden-bead { background: rgba(255,255,255,0.12); border: 2px dashed rgba(255,209,102,0.85); }
+.bead-label { font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; color: var(--ink-soft); }
+
+/* Choice grid */
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 11px;
+  margin-top: auto;
+}
+@media (min-width: 560px) {
+  .choice-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+}
+.choice-btn {
+  appearance: none;
+  border: 2px solid rgba(255,255,255,0.26);
+  background: rgba(255,255,255,0.13);
+  color: #fff;
+  border-radius: 20px;
+  min-height: 66px;
+  padding: 10px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(27px, 6.8vw, 35px);
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.16s ease;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.24);
+}
+.choice-btn:active { transform: translateY(3px) scale(0.97); box-shadow: 0 2px 0 rgba(0,0,0,0.24); }
+.choice-btn.correct { background: #2bd49f; border-color: #d0fff0; color: #062b20; animation: popScale 0.35s ease; }
+.choice-btn.wrong { background: rgba(255, 118, 118, 0.38); border-color: #ffb1b1; animation: shake 0.32s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
+}
+
+/* Comparison */
+.goal-pill {
+  align-self: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 16px;
+  background: rgba(255, 212, 71, 0.22);
+  border: 1.5px solid rgba(255, 212, 71, 0.6);
+  color: #fff2be;
+}
+.goal-pill.less {
+  background: rgba(93, 224, 201, 0.20);
+  border-color: rgba(93, 224, 201, 0.6);
+  color: #d7fff8;
+}
+.vs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  flex: 1;
+  align-content: center;
+}
+.vs-card {
+  appearance: none;
+  border: 2.5px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.10);
+  border-radius: 22px;
+  padding: 15px 10px;
+  min-height: 180px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 7px 0 rgba(0,0,0,0.24);
+  transition: transform 0.14s ease;
+}
+.vs-card:active { transform: translateY(4px) scale(0.97); box-shadow: 0 2px 0 rgba(0,0,0,0.24); }
+.vs-card.correct { background: rgba(43, 212, 159, 0.35); border-color: #84ffda; animation: popScale 0.35s ease; }
+.vs-card.wrong { background: rgba(255, 118, 118, 0.25); border-color: #ff9c9c; animation: shake 0.32s ease; }
+.vs-big { font-family: "Jua", "Pretendard", sans-serif; font-size: clamp(26px, 6.8vw, 40px); line-height: 1.1; text-align: center; }
+.vs-dots { display: grid; grid-template-columns: repeat(5, 17px); gap: 4px; justify-content: center; }
+.vs-dot { width: 17px; height: 17px; border-radius: 5px; }
+.vs-dot.left-c { background: #ff7c7c; border: 1.5px solid #ffd2d2; }
+.vs-dot.right-c { background: #5cd8ff; border: 1.5px solid #d1f4ff; }
+.vs-tag { font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,0.28); color: var(--ink-soft); }
+
+/* Sequence */
+.track-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; align-items: center; }
+.pad-box {
+  aspect-ratio: 1 / 1;
+  border-radius: 15px;
+  background: rgba(255,255,255,0.10);
+  border: 2.5px solid rgba(255,255,255,0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: clamp(24px, 6.2vw, 35px);
+  color: #fff;
+}
+.pad-box.blank { border-style: dashed; border-color: #ffd447; background: rgba(255, 212, 71, 0.16); color: #ffe28a; }
+.pad-box.solved { border-style: solid; border-color: #70f0c6; background: #2bd49f; color: #062b20; animation: popScale 0.35s ease; }
+.runner-lane {
+  height: 42px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.3);
+  border: 1.5px dashed rgba(255,212,71,0.38);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 0 7px;
+}
+.runner-bar {
+  height: 26px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffd447, #ff8f47);
+  width: 18%;
+  transition: width 0.55s cubic-bezier(.22,1,.36,1);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 9px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  color: #211502;
+  font-size: 13px;
+}
+.runner-bar.go { width: 100%; }
+
+.feedback {
+  min-height: 42px;
+  border-radius: 13px;
+  padding: 7px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 16.5px;
+  background: rgba(0,0,0,0.18);
+  color: var(--ink-soft);
+}
+.feedback.ok { background: rgba(43, 212, 159, 0.25); color: #c8ffec; }
+.feedback.try { background: rgba(255, 193, 94, 0.22); color: #ffe9b3; }
+
+.helper-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tiny-btn {
+  appearance: none;
+  border: 1.5px solid rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.09);
+  color: var(--ink-soft);
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 0 13px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+.tiny-btn:active { transform: scale(0.95); }
+
+/* Collection (6 cards!) */
+.collect-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 11px;
+}
+@media (min-width: 640px) {
+  .collect-grid { grid-template-columns: repeat(3, 1fr); }
+}
+.coll-card {
+  border-radius: 19px;
+  border: 2px solid rgba(255,255,255,0.22);
+  background: rgba(0,0,0,0.28);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 0;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+.coll-card:active { transform: scale(0.96); }
+.coll-card.locked .coll-img img { filter: grayscale(1) brightness(0.30) blur(1px); }
+.coll-img { position: relative; aspect-ratio: 1 / 1; width: 100%; overflow: hidden; }
+.coll-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lock-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #ffe28a;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 15px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.75);
+}
+.coll-body { padding: 9px 11px 11px; }
+.coll-name { margin: 0; font-family: "Jua", "Pretendard", sans-serif; font-size: 17px; }
+.coll-meta { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+
+.prog-wrap {
+  padding: 11px 13px;
+  border-radius: 15px;
+  background: rgba(0,0,0,0.24);
+  border: 1.5px solid rgba(255,255,255,0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.prog-head { display: flex; justify-content: space-between; font-family: "Jua", "Pretendard", sans-serif; font-size: 15px; }
+.prog-bar { height: 11px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+.prog-fill.sea { background: linear-gradient(90deg, #5de0c9, #ffd166); }
+.prog-fill.bot { background: linear-gradient(90deg, #4cd4ff, #ffd447); }
+
+/* Modal */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(3, 10, 18, 0.80);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.modal-bg.open { display: flex; }
+.modal-box {
+  width: 100%;
+  max-width: 360px;
+  border-radius: 26px;
+  padding: 20px;
+  background: linear-gradient(160deg, #163d54, #0a1f2e);
+  border: 2.5px solid rgba(255,212,71,0.68);
+  box-shadow: 0 24px 50px rgba(0,0,0,0.52);
+  text-align: center;
+  animation: popScale 0.28s ease;
+}
+.modal-box.bot-theme { background: linear-gradient(160deg, #2a3e5c, #131c2b); }
+.modal-pic {
+  width: 186px;
+  height: 186px;
+  margin: 0 auto 12px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 3px solid rgba(255,255,255,0.45);
+}
+.modal-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.modal-title { margin: 0; font-family: "Jua", "Pretendard", sans-serif; font-size: 27px; color: #ffe28a; }
+.modal-sub { margin: 6px 0 0; font-size: 15.5px; color: #fff; line-height: 1.48; }
+.modal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 13px 0; }
+.stat-chip { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 8px 4px; }
+.stat-chip small { display: block; font-size: 12px; color: var(--ink-soft); }
+.stat-chip strong { font-family: "Jua", "Pretendard", sans-serif; font-size: 16px; color: #fff; }
+.modal-actions { display: flex; gap: 10px; margin-top: 13px; }
+.primary-btn {
+  flex: 1;
+  appearance: none;
+  border: none;
+  border-radius: 15px;
+  min-height: 48px;
+  background: #ffd447;
+  color: #1f1703;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 18px;
+  cursor: pointer;
+}
+.primary-btn:active { transform: scale(0.96); }
+.secondary-btn {
+  flex: 1;
+  appearance: none;
+  border: 1.5px solid rgba(255,255,255,0.28);
+  border-radius: 15px;
+  min-height: 48px;
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.conf-piece { position: absolute; width: 11px; height: 11px; border-radius: 3px; animation: fall 0.95s ease-out forwards; }
+@keyframes fall {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) rotate(520deg) scale(0.6); opacity: 0; }
+}
+.reset-row { display: flex; justify-content: flex-end; margin-top: 4px; }
+</style>
+</head>
+<body class="mode-home">
+<div class="ambient" id="ambient"></div>
+<div class="confetti-layer" id="confetti"></div>
+
+<div class="app-shell">
+  <!-- HOME -->
+  <section class="screen active" id="screen-home">
+    <div class="topbar">
+      <div class="display" style="font-size:18px; color:rgba(255,255,255,0.88);">누가 해 볼까요?</div>
+      <button class="icon-btn" id="btn-sound-home" type="button" aria-label="소리 켜기 또는 끄기">
+        <span id="sound-label-home">소리 ON</span>
+      </button>
+    </div>
+
+    <div class="home-hero">
+      <h1 class="home-title display">형제 숫자 놀이터</h1>
+      <p class="home-sub">바다 친구 6마리 · 변신 로봇차 6대와 수 감각 업!</p>
+    </div>
+
+    <div class="portal-grid">
+      <button class="portal-card portal-sea" id="enter-sea" type="button">
+        <div class="portal-head">
+          <span class="age-badge">형아 · 초1</span>
+          <span class="portal-stat" id="home-sea-stat">진주 0개</span>
+        </div>
+        <div>
+          <h2 class="portal-title display">심해 숫자 탐험대</h2>
+          <p class="portal-desc">10·20·50 채우기, 받아올림·세 수 연산, 식 크기 대결! 상어·해파리·암모나이트까지 도감 6장!</p>
+        </div>
+        <div class="portal-cast">
+          <div class="mini-ava"><img src="img/octopus.jpg" alt="문어"></div>
+          <div class="mini-ava"><img src="img/shrimp.jpg" alt="새우"></div>
+          <div class="mini-ava"><img src="img/jellyfish.jpg" alt="해파리"></div>
+          <div class="mini-ava"><img src="img/squid.jpg" alt="오징어"></div>
+          <div class="mini-ava"><img src="img/shark.jpg" alt="상어"></div>
+          <div class="mini-ava"><img src="img/ammonite.jpg" alt="암모나이트"></div>
+        </div>
+      </button>
+
+      <button class="portal-card portal-bot" id="enter-bot" type="button">
+        <div class="portal-head">
+          <span class="age-badge">동생 · 6살</span>
+          <span class="portal-stat" id="home-bot-stat">에너지 0개</span>
+        </div>
+        <div>
+          <h2 class="portal-title display">변신 로봇차 차고</h2>
+          <p class="portal-desc">1~15 하나씩 세기, 더 많은/적은 쪽, 거꾸로·뛰어세기! 덤프트럭·로켓 봇까지 카드 6장!</p>
+        </div>
+        <div class="portal-cast">
+          <div class="mini-ava"><img src="img/bot_fire.jpg" alt="소방차 봇"></div>
+          <div class="mini-ava"><img src="img/bot_police.jpg" alt="경찰차 봇"></div>
+          <div class="mini-ava"><img src="img/bot_excavator.jpg" alt="포크레인 봇"></div>
+          <div class="mini-ava"><img src="img/bot_dump.jpg" alt="덤프트럭 봇"></div>
+          <div class="mini-ava"><img src="img/bot_racer.jpg" alt="레이싱카 봇"></div>
+          <div class="mini-ava"><img src="img/bot_rocket.jpg" alt="로켓 봇"></div>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- SEA -->
+  <section class="screen" id="screen-sea">
+    <div class="topbar">
+      <button class="icon-btn" data-go="home" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>처음</span>
+      </button>
+      <div class="top-center">
+        <div class="score-pill" id="sea-pill">진주 <span id="sea-pearls">0</span></div>
+        <div class="streak-pill" id="sea-streak">연속 <span id="sea-streak-n">0</span></div>
+      </div>
+      <button class="icon-btn" id="btn-sound-sea" type="button" aria-label="소리 켜기 또는 끄기">
+        <span id="sound-label-sea">ON</span>
+      </button>
+    </div>
+
+    <div class="diff-bar">
+      <span class="diff-label">난이도</span>
+      <div class="diff-group" id="sea-diff">
+        <button class="diff-btn" data-d="1" type="button">쉬움</button>
+        <button class="diff-btn active" data-d="2" type="button">보통</button>
+        <button class="diff-btn" data-d="3" type="button">도전</button>
+      </div>
+    </div>
+
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab sea-tab active" data-sea-tab="ten" type="button">채우기</button>
+      <button class="mode-tab sea-tab" data-sea-tab="story" type="button">숨바꼭질</button>
+      <button class="mode-tab sea-tab" data-sea-tab="cmp" type="button">크기 대결</button>
+      <button class="mode-tab sea-tab" data-sea-tab="book" type="button">바다 도감</button>
+    </div>
+
+    <div class="stage" id="sea-stage"></div>
+  </section>
+
+  <!-- BOT -->
+  <section class="screen" id="screen-bot">
+    <div class="topbar">
+      <button class="icon-btn" data-go="home" type="button">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        <span>처음</span>
+      </button>
+      <div class="top-center">
+        <div class="score-pill" id="bot-pill">에너지 <span id="bot-bolts">0</span></div>
+        <div class="streak-pill" id="bot-streak">연속 <span id="bot-streak-n">0</span></div>
+      </div>
+      <button class="icon-btn" id="btn-sound-bot" type="button" aria-label="소리 켜기 또는 끄기">
+        <span id="sound-label-bot">ON</span>
+      </button>
+    </div>
+
+    <div class="diff-bar">
+      <span class="diff-label">난이도</span>
+      <div class="diff-group" id="bot-diff">
+        <button class="diff-btn" data-d="1" type="button">쉬움</button>
+        <button class="diff-btn active" data-d="2" type="button">보통</button>
+        <button class="diff-btn" data-d="3" type="button">도전</button>
+      </div>
+    </div>
+
+    <div class="mode-tabs" role="tablist">
+      <button class="mode-tab bot-tab active" data-bot-tab="count" type="button">하나씩 세기</button>
+      <button class="mode-tab bot-tab" data-bot-tab="more" type="button">양 비교</button>
+      <button class="mode-tab bot-tab" data-bot-tab="seq" type="button">출발 번호</button>
+      <button class="mode-tab bot-tab" data-bot-tab="book" type="button">로봇 카드</button>
+    </div>
+
+    <div class="stage" id="bot-stage"></div>
+  </section>
+</div>
+
+<div class="modal-bg" id="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SEA_CARDS = [
+    {
+      id: "octopus", name: "꼬마 문어", need: 1, img: "img/octopus.jpg",
+      role: "팔 8개 마술사",
+      fact: "문어는 팔이 8개고, 몸속에 심장이 무려 3개나 있어요!",
+      stats: [["팔", "8개"], ["심장", "3개"], ["위장술", "최고"]]
+    },
+    {
+      id: "shrimp", name: "통통 새우", need: 4, img: "img/shrimp.jpg",
+      role: "점프 수영 대장",
+      fact: "새우는 다리가 10개예요. 위험하면 꼬리를 접어 뒤로 슝! 도망가요.",
+      stats: [["다리", "10개"], ["특기", "뒤로 수영"], ["반짝임", "★★★★"]]
+    },
+    {
+      id: "jellyfish", name: "반짝 해파리", need: 8, img: "img/jellyfish.jpg",
+      role: "어둠 속 네온 요정",
+      fact: "해파리는 뼈도 뇌도 없지만 몸 95%가 물이라 둥실둥실 빛나며 떠다녀요!",
+      stats: [["수분", "95%"], ["빛나기", "★★★★★"], ["수영", "둥실둥실"]]
+    },
+    {
+      id: "squid", name: "빛나는 오징어", need: 12, img: "img/squid.jpg",
+      role: "10개 촉수 로켓",
+      fact: "오징어는 짧은 팔 8개 + 긴 촉완 2개를 합쳐 모두 10개예요!",
+      stats: [["팔+촉완", "10개"], ["속도", "슝슝"], ["먹물", "발사!"]]
+    },
+    {
+      id: "shark", name: "푸른 상어", need: 17, img: "img/shark.jpg",
+      role: "바다의 슈퍼 헌터",
+      fact: "상어 이빨은 빠져도 평생 새 이빨이 계속 자라나요! 수천 개도 난대요!",
+      stats: [["이빨", "계속 자람"], ["냄새 감각", "초강력"], ["속도", "MAX"]]
+    },
+    {
+      id: "ammonite", name: "황금 암모나이트", need: 22, img: "img/ammonite.jpg",
+      role: "고대 바다 전설",
+      fact: "공룡보다 훨씬 먼저 살던 바다 친구예요. 껍데기가 빙글빙글 나선 모양!",
+      stats: [["연대", "고대 바다"], ["껍데기", "나선"], ["희귀도", "전설"]]
+    }
+  ];
+
+  var BOT_CARDS = [
+    {
+      id: "fire", name: "파이어가드", need: 1, img: "img/bot_fire.jpg",
+      role: "소방차 변신 봇",
+      fact: "사다리를 쭉 뻗어 높은 곳 친구들도 멋지게 구해 주는 소방 로봇!",
+      stats: [["구조", "최고"], ["힘", "★★★★"], ["속도", "★★★"]]
+    },
+    {
+      id: "police", name: "스피드패트롤", need: 4, img: "img/bot_police.jpg",
+      role: "경찰차 변신 봇",
+      fact: "반짝이는 경광등을 켜고 마을의 안전한 도로를 지키는 정의의 로봇!",
+      stats: [["추적", "최고"], ["힘", "★★★"], ["속도", "★★★★★"]]
+    },
+    {
+      id: "excavator", name: "디그마스터", need: 8, img: "img/bot_excavator.jpg",
+      role: "포크레인 변신 봇",
+      fact: "튼튼한 노란 삽으로 커다란 바위도 번쩍 들어 옮기는 힘센 친구!",
+      stats: [["굴착", "최고"], ["힘", "★★★★★"], ["속도", "★★★"]]
+    },
+    {
+      id: "dump", name: "록크러셔", need: 12, img: "img/bot_dump.jpg",
+      role: "덤프트럭 변신 봇",
+      fact: "초록 철갑 적재함에 무거운 돌과 에너지를 한꺼번에 나르는 강철 거인!",
+      stats: [["장갑", "초강력"], ["힘", "MAX"], ["적재", "★★★★★"]]
+    },
+    {
+      id: "racer", name: "터보스트라이크", need: 17, img: "img/bot_racer.jpg",
+      role: "레이싱카 변신 봇",
+      fact: "바람처럼 트랙을 질주하는 번개 레이서! 출발 신호 1등 챔피언!",
+      stats: [["부스터", "최고"], ["힘", "★★★"], ["속도", "MAX"]]
+    },
+    {
+      id: "rocket", name: "스타부스터", need: 22, img: "img/bot_rocket.jpg",
+      role: "우주 로켓 변신 봇",
+      fact: "푸른 불꽃 추진기로 하늘과 별나라까지 날아오르는 전설의 로봇!",
+      stats: [["비행", "우주급"], ["부스터", "MAX"], ["희귀도", "전설"]]
+    }
+  ];
+
+  var LOCK_SVG = '<svg class="ico" style="width:26px;height:26px" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
+
+  /* ---- Storage (individual keys, never overwrite on load) ---- */
+  function lsGetInt(key, def) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw === null) return def || 0;
+      var v = parseInt(raw, 10);
+      return isNaN(v) ? (def || 0) : Math.max(0, v);
+    } catch (e) { return def || 0; }
+  }
+  function lsSet(key, val) { try { localStorage.setItem(key, String(val)); } catch (e) {} }
+  function lsGetBool(key, def) {
+    try { var v = localStorage.getItem(key); return v === null ? def : v === "1"; } catch (e) { return def; }
+  }
+  function getDiff(mode) {
+    var d = lsGetInt("bm_" + mode + "_diff", 2);
+    return (d >= 1 && d <= 3) ? d : 2;
+  }
+  function isUnlocked(mode, id) { return lsGetBool("bm_" + mode + "_unlock_" + id, false); }
+  function getScore(mode) { return lsGetInt(mode === "sea" ? "bm_sea_pearls" : "bm_bot_bolts", 0); }
+
+  var streaks = { sea: 0, bot: 0 };
+
+  function buzz(ms) {
+    try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+  }
+
+  function addReward(mode) {
+    var sKey = mode === "sea" ? "bm_sea_pearls" : "bm_bot_bolts";
+    var cKey = "bm_" + mode + "_solved";
+    var gain = getDiff(mode) === 3 ? 2 : 1; // Challenge tier awards bonus!
+    var newScore = lsGetInt(sKey, 0) + gain;
+    var newSolved = lsGetInt(cKey, 0) + 1;
+    lsSet(sKey, newScore);
+    lsSet(cKey, newSolved);
+    streaks[mode]++;
+    updateScoreUI(mode, true);
+
+    var list = mode === "sea" ? SEA_CARDS : BOT_CARDS;
+    for (var i = 0; i < list.length; i++) {
+      var card = list[i];
+      if (newScore >= card.need && !isUnlocked(mode, card.id)) {
+        lsSet("bm_" + mode + "_unlock_" + card.id, "1");
+        return { card: card, gain: gain };
+      }
+    }
+    return { card: null, gain: gain };
+  }
+
+  /* ---- Rich Synthesized Sound Effects ---- */
+  var audioCtx = null;
+  function getCtx() {
+    if (!lsGetBool("bm_sound", true)) return null;
+    if (audioCtx) return audioCtx;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { audioCtx = new AC(); } catch (e) { return null; }
+    return audioCtx;
+  }
+  function playTone(freqStart, freqEnd, dur, type, delay, vol) {
+    var ctx = getCtx();
+    if (!ctx) return;
+    try {
+      if (ctx.state === "suspended") ctx.resume();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.type = type || "sine";
+      var t0 = ctx.currentTime + (delay || 0);
+      osc.frequency.setValueAtTime(freqStart, t0);
+      if (freqEnd && freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t0 + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.13, t0 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.025);
+    } catch (e) {}
+  }
+  function playNoise(dur, filterFreq, delay, vol) {
+    var ctx = getCtx();
+    if (!ctx) return;
+    try {
+      if (ctx.state === "suspended") ctx.resume();
+      var len = Math.floor(ctx.sampleRate * dur);
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      var filt = ctx.createBiquadFilter();
+      filt.type = "bandpass";
+      filt.frequency.value = filterFreq || 900;
+      filt.Q.value = 1.6;
+      var gain = ctx.createGain();
+      var t0 = ctx.currentTime + (delay || 0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(vol || 0.10, t0 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(filt);
+      filt.connect(gain);
+      gain.connect(ctx.destination);
+      src.start(t0);
+    } catch (e) {}
+  }
+
+  function sfxBubblePop(step) {
+    var base = 280 + (step || 0) * 45;
+    playTone(base, base * 2.15, 0.11, "sine", 0, 0.14);
+    buzz(14);
+  }
+  function sfxBotCount(step) {
+    var scale = [262, 294, 330, 349, 392, 440, 494, 523, 587, 659, 698, 784, 880, 988, 1046];
+    var f = scale[Math.max(0, Math.min(scale.length - 1, (step || 1) - 1))];
+    playTone(f * 0.9, f * 1.05, 0.11, "triangle", 0, 0.13);
+    playTone(f * 2, f * 2, 0.05, "square", 0.02, 0.03);
+    buzz(18);
+  }
+  function sfxTransform() {
+    playTone(220, 440, 0.09, "sawtooth", 0, 0.06);
+    playTone(440, 310, 0.08, "square", 0.08, 0.05);
+    playTone(310, 620, 0.13, "sawtooth", 0.15, 0.06);
+  }
+  function sfxLaunch() {
+    playTone(130, 520, 0.36, "sawtooth", 0, 0.08);
+    playNoise(0.32, 650, 0.04, 0.09);
+  }
+  function sfxSplash() {
+    playNoise(0.26, 1300, 0, 0.08);
+    playTone(420, 900, 0.14, "sine", 0.02, 0.09);
+  }
+
+  var JINGLES_SEA = [
+    [[523, 0], [659, 0.08], [784, 0.16]],
+    [[587, 0], [740, 0.08], [880, 0.16], [1175, 0.24]],
+    [[440, 0], [554, 0.07], [659, 0.14], [880, 0.22]],
+    [[659, 0], [784, 0.07], [988, 0.14], [1046, 0.21]]
+  ];
+  var JINGLES_BOT = [
+    [[392, 0], [523, 0.07], [659, 0.14]],
+    [[330, 0], [440, 0.07], [659, 0.14], [784, 0.21]],
+    [[440, 0], [440, 0.08], [587, 0.16], [880, 0.24]],
+    [[262, 0], [392, 0.07], [523, 0.14], [659, 0.21]]
+  ];
+
+  function sfxGood(mode) {
+    var st = streaks[mode] || 0;
+    var j = (mode === "sea" ? JINGLES_SEA : JINGLES_BOT)[st % 4];
+    if (mode === "sea") {
+      j.forEach(function (pair) { playTone(pair[0], pair[0] * 1.02, 0.18, "sine", pair[1], 0.14); });
+      if (st >= 3) playNoise(0.22, 1600, 0.08, 0.05);
+    } else {
+      j.forEach(function (pair) { playTone(pair[0], pair[0], 0.16, "triangle", pair[1], 0.15); });
+      playTone(j[j.length - 1][0] * 1.5, j[j.length - 1][0] * 1.5, 0.14, "square", 0.22, 0.04);
+    }
+    buzz([25, 30, 25]);
+  }
+  function sfxTry(mode) {
+    if (mode === "sea") {
+      playTone(300, 200, 0.18, "sine", 0, 0.10);
+    } else {
+      playTone(190, 145, 0.14, "sawtooth", 0, 0.06);
+      playTone(160, 130, 0.14, "sawtooth", 0.10, 0.05);
+    }
+    buzz(40);
+  }
+  function sfxUnlock(mode) {
+    if (mode === "sea") {
+      // Warm underwater whale-harp fanfare
+      [392, 494, 587, 784, 988].forEach(function (f, i) {
+        playTone(f, f * 1.01, 0.42, "sine", i * 0.08, 0.13);
+      });
+      playTone(220, 330, 0.55, "sine", 0.05, 0.08);
+      playNoise(0.35, 1400, 0.12, 0.06);
+    } else {
+      // Heroic transforming robot fanfare
+      sfxTransform();
+      [262, 330, 392, 523, 659].forEach(function (f, i) {
+        playTone(f, f, 0.26, "triangle", 0.24 + i * 0.07, 0.15);
+      });
+      playTone(523, 1046, 0.35, "sawtooth", 0.52, 0.06);
+    }
+    buzz([40, 30, 60, 30, 80]);
+  }
+
+  function updateSoundButtons() {
+    var on = lsGetBool("bm_sound", true);
+    document.getElementById("sound-label-home").textContent = on ? "소리 ON" : "소리 OFF";
+    document.getElementById("sound-label-sea").textContent = on ? "ON" : "OFF";
+    document.getElementById("sound-label-bot").textContent = on ? "ON" : "OFF";
+  }
+  function toggleSound() {
+    var on = lsGetBool("bm_sound", true);
+    lsSet("bm_sound", on ? "0" : "1");
+    updateSoundButtons();
+    if (!on) sfxBubblePop(3);
+  }
+
+  function burstConfetti(isSea) {
+    var layer = document.getElementById("confetti");
+    var colors = isSea
+      ? ["#5de0c9", "#ffd166", "#ff8f6b", "#b8fff3", "#d4b3ff"]
+      : ["#ffd447", "#4cd4ff", "#ff5b5b", "#64e89b", "#ffffff"];
+    var cx = window.innerWidth * 0.5;
+    var cy = window.innerHeight * 0.42;
+    for (var i = 0; i < 24; i++) {
+      var p = document.createElement("div");
+      p.className = "conf-piece";
+      var ang = (Math.PI * 2 * i) / 24 + (Math.random() * 0.25);
+      var dist = 85 + Math.random() * 155;
+      p.style.left = cx + "px";
+      p.style.top = cy + "px";
+      p.style.background = colors[i % colors.length];
+      p.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+      p.style.setProperty("--dy", Math.sin(ang) * dist + 45 + "px");
+      layer.appendChild(p);
+      setTimeout((function (el) { return function () { el.remove(); }; })(p), 1000);
+    }
+  }
+
+  function initAmbient() {
+    var box = document.getElementById("ambient");
+    for (var i = 0; i < 12; i++) {
+      var b = document.createElement("div");
+      b.className = "bubble-bg";
+      var sz = 10 + Math.random() * 24;
+      b.style.width = sz + "px"; b.style.height = sz + "px";
+      b.style.left = (Math.random() * 96) + "%";
+      b.style.animationDuration = (9 + Math.random() * 11) + "s";
+      b.style.animationDelay = (-Math.random() * 12) + "s";
+      box.appendChild(b);
+    }
+  }
+
+  /* ---- Helpers ---- */
+  function randInt(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function makeChoices(ans, min, max, count) {
+    var set = [ans], guard = 0;
+    while (set.length < count && guard < 120) {
+      guard++;
+      var delta = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
+      var c = ans + delta;
+      if (c >= min && c <= max && set.indexOf(c) === -1) set.push(c);
+    }
+    while (set.length < count) {
+      var r = randInt(min, max);
+      if (set.indexOf(r) === -1) set.push(r);
+    }
+    return set.sort(function (x, y) { return x - y; });
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  function nextGoalText(mode) {
+    var score = getScore(mode);
+    var list = mode === "sea" ? SEA_CARDS : BOT_CARDS;
+    var unit = mode === "sea" ? "진주" : "에너지";
+    for (var i = 0; i < list.length; i++) {
+      if (!isUnlocked(mode, list[i].id) && score < list[i].need) {
+        return "다음 카드까지 " + unit + " " + (list[i].need - score) + "개!";
+      }
+    }
+    return mode === "sea" ? "바다 도감 6장 완성!" : "로봇 카드 6장 완성!";
+  }
+
+  function buildPromptHead(card, qText, hintText) {
+    var head = el("div", "prompt-head");
+    var ava = el("div", "guide-ava");
+    var img = document.createElement("img"); img.src = card.img; img.alt = card.name;
+    ava.appendChild(img);
+    var wrap = el("div", "prompt-text-wrap");
+    wrap.appendChild(el("h2", "prompt-q", qText));
+    if (hintText) wrap.appendChild(el("p", "prompt-hint", hintText));
+    head.appendChild(ava); head.appendChild(wrap);
+    return { el: head, ava: ava };
+  }
+
+  var currentMode = "home", seaTab = "ten", botTab = "count", activeTimer = null;
+  function clearNext() { if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; } }
+
+  function updateScoreUI(mode, bump) {
+    var s = getScore("sea"), b = getScore("bot");
+    document.getElementById("home-sea-stat").textContent = "진주 " + s + "개";
+    document.getElementById("home-bot-stat").textContent = "에너지 " + b + "개";
+    document.getElementById("sea-pearls").textContent = s;
+    document.getElementById("bot-bolts").textContent = b;
+
+    var ss = document.getElementById("sea-streak");
+    document.getElementById("sea-streak-n").textContent = streaks.sea;
+    ss.classList.toggle("show", streaks.sea >= 2);
+    var bs = document.getElementById("bot-streak");
+    document.getElementById("bot-streak-n").textContent = streaks.bot;
+    bs.classList.toggle("show", streaks.bot >= 2);
+
+    if (bump && mode) {
+      var pill = document.getElementById(mode === "sea" ? "sea-pill" : "bot-pill");
+      pill.classList.remove("bump"); void pill.offsetWidth; pill.classList.add("bump");
+    }
+  }
+
+  function syncDiffUI(mode) {
+    var d = getDiff(mode);
+    document.querySelectorAll("#" + mode + "-diff .diff-btn").forEach(function (b) {
+      var v = parseInt(b.dataset.d, 10);
+      b.classList.toggle("active", v === d);
+      b.classList.toggle("hard", v === 3 && v === d);
+    });
+  }
+
+  function goScreen(mode) {
+    clearNext();
+    currentMode = mode;
+    document.body.className = "mode-" + mode;
+    document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
+    document.getElementById("screen-" + mode).classList.add("active");
+    updateScoreUI();
+    if (mode === "sea") { syncDiffUI("sea"); renderSeaTab(seaTab); }
+    if (mode === "bot") { syncDiffUI("bot"); renderBotTab(botTab); }
+  }
+
+  /* ---- Modal ---- */
+  function openCardModal(mode, card, isNew) {
+    var bg = document.getElementById("modal-bg");
+    var box = document.getElementById("modal-box");
+    box.className = "modal-box" + (mode === "bot" ? " bot-theme" : "");
+    box.innerHTML = "";
+
+    var head = el("div", "display", isNew ? (mode === "sea" ? "새 바다 친구 발견!" : "새 변신 로봇 합류!") : card.role);
+    head.style.fontSize = "16px";
+    head.style.color = mode === "sea" ? "#7ff2de" : "#7adfff";
+    head.style.marginBottom = "8px";
+    box.appendChild(head);
+
+    var pic = el("div", "modal-pic");
+    var img = document.createElement("img"); img.src = card.img; img.alt = card.name;
+    pic.appendChild(img); box.appendChild(pic);
+
+    box.appendChild(el("h3", "modal-title", card.name));
+    box.appendChild(el("p", "modal-sub", card.fact));
+
+    var stats = el("div", "modal-stats");
+    card.stats.forEach(function (pair) {
+      var c = el("div", "stat-chip");
+      c.appendChild(el("small", "", pair[0]));
+      c.appendChild(el("strong", "", pair[1]));
+      stats.appendChild(c);
+    });
+    box.appendChild(stats);
+
+    var actions = el("div", "modal-actions");
+    var ok = el("button", "primary-btn", isNew ? "신난다! 계속하기" : "닫기");
+    ok.type = "button"; ok.onclick = closeModal;
+    actions.appendChild(ok); box.appendChild(actions);
+
+    bg.classList.add("open");
+    if (isNew) { sfxUnlock(mode); burstConfetti(mode === "sea"); }
+  }
+
+  function openResetModal(mode) {
+    var bg = document.getElementById("modal-bg");
+    var box = document.getElementById("modal-box");
+    box.className = "modal-box" + (mode === "bot" ? " bot-theme" : "");
+    box.innerHTML = "";
+    box.appendChild(el("h3", "modal-title", "처음부터 다시 할까요?"));
+    box.appendChild(el("p", "modal-sub",
+      (mode === "sea" ? "형아(바다 탐험대)" : "동생(로봇차 차고)") + "의 점수와 모은 카드 6장만 지워져요."
+    ));
+    var actions = el("div", "modal-actions");
+    var cancel = el("button", "secondary-btn", "취소");
+    cancel.type = "button"; cancel.onclick = closeModal;
+    var confirm = el("button", "primary-btn", "지우기");
+    confirm.type = "button";
+    confirm.style.background = "#ff6b6b"; confirm.style.color = "#fff";
+    confirm.onclick = function () {
+      var list = mode === "sea" ? SEA_CARDS : BOT_CARDS;
+      lsSet(mode === "sea" ? "bm_sea_pearls" : "bm_bot_bolts", 0);
+      lsSet("bm_" + mode + "_solved", 0);
+      streaks[mode] = 0;
+      list.forEach(function (c) { lsSet("bm_" + mode + "_unlock_" + c.id, "0"); });
+      updateScoreUI(); closeModal();
+      if (mode === "sea") renderSeaBook(); else renderBotBook();
+    };
+    actions.appendChild(cancel); actions.appendChild(confirm);
+    box.appendChild(actions); bg.classList.add("open");
+  }
+
+  function closeModal() { document.getElementById("modal-bg").classList.remove("open"); }
+  document.getElementById("modal-bg").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
+
+  function celebrateCorrect(mode, guideAva, fbEl, msgBase, onNext) {
+    var res = addReward(mode);
+    sfxGood(mode);
+    burstConfetti(mode === "sea");
+    if (guideAva) { guideAva.classList.remove("happy"); void guideAva.offsetWidth; guideAva.classList.add("happy"); }
+    if (fbEl) {
+      var unit = mode === "sea" ? "진주" : "에너지";
+      var combo = streaks[mode] >= 3 ? " · " + streaks[mode] + "연속!" : "";
+      fbEl.className = "feedback ok";
+      fbEl.textContent = msgBase + " " + unit + " +" + res.gain + combo;
+    }
+    activeTimer = setTimeout(function () {
+      if (res.card) openCardModal(mode, res.card, true);
+      onNext();
+    }, res.card ? 760 : 980);
+  }
+
+  /* =====================================================
+   * SEA MODE (형아 · 초1)
+   * ===================================================== */
+  function renderSeaTab(tab) {
+    clearNext();
+    seaTab = tab;
+    document.querySelectorAll("[data-sea-tab]").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.seaTab === tab);
+    });
+    if (tab === "ten") renderSeaTen();
+    else if (tab === "story") renderSeaStory();
+    else if (tab === "cmp") renderSeaCompare();
+    else renderSeaBook();
+  }
+
+  /* Sea 1: 10 / 20 / 50 채우기 */
+  function renderSeaTen() {
+    var stage = document.getElementById("sea-stage");
+    stage.innerHTML = "";
+    var diff = getDiff("sea");
+    var guide = pick(SEA_CARDS);
+    var locked = false;
+    var target, a, ans, frameSlots = null, barB = null;
+
+    if (diff === 1) {
+      target = 10; a = randInt(1, 9);
+    } else if (diff === 2) {
+      target = Math.random() < 0.35 ? 10 : 20;
+      a = target === 10 ? randInt(2, 8) : randInt(6, 19);
+    } else {
+      target = pick([30, 40, 50]);
+      a = randInt(11, target - 4);
+    }
+    ans = target - a;
+
+    var ph = buildPromptHead(guide, target + "개를 채우려면 몇 개 더?",
+      diff === 3 ? "일의 자리를 먼저 10으로 만든 뒤 십의 자리를 봐요!" : "빈 칸을 눈으로 쏙! 묶어 세어 보세요");
+    stage.appendChild(ph.el);
+
+    if (target <= 20) {
+      var frame = el("div", "ten-frame");
+      frameSlots = [];
+      for (var i = 0; i < target; i++) {
+        var cls = "frame-slot";
+        if (i < a) cls += (target === 20 && i < 10) ? " filled-sea-ten" : " filled-sea";
+        var s = el("div", cls);
+        frameSlots.push(s);
+        frame.appendChild(s);
+      }
+      stage.appendChild(frame);
+    } else {
+      var bm = el("div", "bar-meter");
+      var bt = el("div", "bar-track");
+      var ba = el("div", "bar-part-a"); ba.style.width = ((a / target) * 100) + "%";
+      barB = el("div", "bar-part-b"); barB.style.width = "0%";
+      bt.appendChild(ba); bt.appendChild(barB);
+      var bl = el("div", "bar-labels");
+      bl.appendChild(el("span", "", "지금 " + a));
+      bl.appendChild(el("span", "", "목표 " + target));
+      bm.appendChild(bt); bm.appendChild(bl);
+      stage.appendChild(bm);
+    }
+
+    var eq = el("div", "eq-box");
+    eq.appendChild(el("span", "", String(a)));
+    eq.appendChild(el("span", "", "+"));
+    var blank = el("span", "eq-blank", "?");
+    eq.appendChild(blank);
+    eq.appendChild(el("span", "", "= " + target));
+    stage.appendChild(eq);
+
+    var fb = el("div", "feedback", nextGoalText("sea"));
+    stage.appendChild(fb);
+
+    var hRow = el("div", "helper-row");
+    var hintBtn = el("button", "tiny-btn", "반짝 힌트");
+    hintBtn.type = "button";
+    hintBtn.onclick = function () {
+      sfxSplash();
+      if (frameSlots) {
+        for (var k = a; k < target; k++) frameSlots[k].classList.add("ghost-hint");
+        fb.className = "feedback try";
+        fb.textContent = "노란 점선 빈 칸이 몇 칸인지 세어 봐요!";
+      } else {
+        var nextTen = Math.ceil(a / 10) * 10;
+        fb.className = "feedback try";
+        fb.textContent = a + "에서 " + nextTen + "까지 " + (nextTen - a) + ", 거기서 " + target + "까지 " + (target - nextTen) + "!";
+      }
+    };
+    var skipBtn = el("button", "tiny-btn", "다음 문제");
+    skipBtn.type = "button"; skipBtn.onclick = renderSeaTen;
+    hRow.appendChild(hintBtn); hRow.appendChild(skipBtn);
+    stage.appendChild(hRow);
+
+    var grid = el("div", "choice-grid cols-4");
+    makeChoices(ans, 1, target - 1, 4).forEach(function (num) {
+      var btn = el("button", "choice-btn", String(num));
+      btn.type = "button";
+      btn.onclick = function () {
+        if (locked) return;
+        if (num === ans) {
+          locked = true;
+          btn.classList.add("correct");
+          blank.textContent = String(ans); blank.classList.add("solved");
+          if (frameSlots) {
+            for (var k = a; k < target; k++) {
+              frameSlots[k].classList.remove("ghost-hint");
+              frameSlots[k].classList.add("filled-extra");
+            }
+          }
+          if (barB) barB.style.width = ((ans / target) * 100) + "%";
+          celebrateCorrect("sea", ph.ava, fb, a + " + " + ans + " = " + target + "!", renderSeaTen);
+        } else {
+          streaks.sea = 0; updateScoreUI();
+          sfxTry("sea");
+          btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350);
+          fb.className = "feedback try";
+          fb.textContent = "조금 아쉽네! 다시 한번 계산해 볼까요?";
+        }
+      };
+      grid.appendChild(btn);
+    });
+    stage.appendChild(grid);
+  }
+
+  /* Sea 2: 숨바꼭질 / 받아올림 / 세 수 연산 */
+  function renderSeaStory() {
+    var stage = document.getElementById("sea-stage");
+    stage.innerHTML = "";
+    var diff = getDiff("sea");
+    var guide = pick(SEA_CARDS);
+    var locked = false;
+    var q, eqText, ans, hintLine, bg = null;
+
+    if (diff === 1) {
+      var isAdd1 = Math.random() < 0.5;
+      if (isAdd1) {
+        var a1 = randInt(3, 6), b1 = randInt(2, 5); ans = a1 + b1;
+        q = guide.name + " " + a1 + "마리 + " + b1 + "마리는?";
+        eqText = a1 + " + " + b1 + " ="; hintLine = "구슬을 5개씩 묶어서 세어 보세요!";
+        bg = makeBeadAdd([["a", a1, "먼저 " + a1], ["b", b1, "새로 " + b1]]);
+      } else {
+        var m1 = randInt(6, 10), s1 = randInt(2, m1 - 1); ans = m1 - s1;
+        q = m1 + "마리 중 " + s1 + "마리가 숨었어요! 남은 친구는?";
+        eqText = m1 + " − " + s1 + " ="; hintLine = "점선 구슬은 숨은 친구예요!";
+        bg = makeBeadSub(m1, s1);
+      }
+    } else if (diff === 2) {
+      var kind2 = Math.random();
+      if (kind2 < 0.5) {
+        var a2 = randInt(6, 9), b2 = randInt(5, 9); ans = a2 + b2;
+        q = "받아올림! " + guide.name + " " + a2 + " + " + b2 + " = ?";
+        eqText = a2 + " + " + b2 + " ="; hintLine = a2 + "을 10으로 먼저 채우고 남는 걸 더해 봐요!";
+        bg = makeBeadAdd([["a", a2, "먼저 " + a2], ["b", b2, "더한 " + b2]]);
+      } else {
+        var m2 = randInt(12, 18), s2 = randInt(5, 9); ans = m2 - s2;
+        q = "받아내림! " + m2 + "마리 중 " + s2 + "마리가 갔어요!";
+        eqText = m2 + " − " + s2 + " ="; hintLine = "10에서 " + s2 + "을 먼저 빼고 낱개를 더해 봐요!";
+        bg = makeBeadSub(m2, s2);
+      }
+    } else {
+      var kind3 = Math.random();
+      if (kind3 < 0.45) {
+        var x = randInt(6, 12), y = randInt(4, 9), z = randInt(3, 8);
+        ans = x + y - z;
+        q = "세 수 탐험! " + x + "마리 → +" + y + " → −" + z;
+        eqText = x + " + " + y + " − " + z + " =";
+        hintLine = "앞에서부터 차례대로 머릿속으로 계산해요!";
+      } else if (kind3 < 0.75) {
+        var p = randInt(18, 39), qn = randInt(6, 19);
+        ans = p + qn;
+        q = "두 자리 더하기! 도전 보너스 진주 +2";
+        eqText = p + " + " + qn + " =";
+        hintLine = "십의 자리끼리, 일의 자리끼리 더해 보세요!";
+      } else {
+        var big = randInt(25, 48), sub = randInt(7, 19);
+        ans = big - sub;
+        q = "두 자리 빼기! 도전 보너스 진주 +2";
+        eqText = big + " − " + sub + " =";
+        hintLine = "먼저 10을 빼거나 일의 자리를 빌려 오세요!";
+      }
+    }
+
+    var ph = buildPromptHead(guide, q, hintLine);
+    stage.appendChild(ph.el);
+    if (bg) stage.appendChild(bg);
+
+    var eq = el("div", "eq-box");
+    eq.appendChild(el("span", "", eqText));
+    var blank = el("span", "eq-blank", "?");
+    eq.appendChild(blank);
+    stage.appendChild(eq);
+
+    var fb = el("div", "feedback", nextGoalText("sea"));
+    stage.appendChild(fb);
+
+    var grid = el("div", "choice-grid cols-4");
+    makeChoices(ans, Math.max(1, ans - 8), ans + 8, 4).forEach(function (num) {
+      var btn = el("button", "choice-btn", String(num));
+      btn.type = "button";
+      btn.onclick = function () {
+        if (locked) return;
+        if (num === ans) {
+          locked = true;
+          btn.classList.add("correct");
+          blank.textContent = String(ans); blank.classList.add("solved");
+          celebrateCorrect("sea", ph.ava, fb, "정답! " + ans + " 맞았어요!", renderSeaStory);
+        } else {
+          streaks.sea = 0; updateScoreUI();
+          sfxTry("sea");
+          btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350);
+          fb.className = "feedback try";
+          fb.textContent = "천천히 다시 한 번 세어 볼까요?";
+        }
+      };
+      grid.appendChild(btn);
+    });
+    stage.appendChild(grid);
+  }
+
+  function makeBeadAdd(groups) {
+    var bg = el("div", "bead-groups");
+    groups.forEach(function (g, idx) {
+      if (idx > 0) {
+        var plus = el("div", "display", "+"); plus.style.fontSize = "24px";
+        bg.appendChild(plus);
+      }
+      var cl = el("div", "bead-cluster");
+      var gr = el("div", "bead-grid");
+      for (var i = 0; i < g[1]; i++) gr.appendChild(el("div", "bead " + g[0]));
+      cl.appendChild(gr); cl.appendChild(el("div", "bead-label", g[2]));
+      bg.appendChild(cl);
+    });
+    return bg;
+  }
+  function makeBeadSub(total, hideCnt) {
+    var bg = el("div", "bead-groups");
+    var cl = el("div", "bead-cluster");
+    var gr = el("div", "bead-grid");
+    var rem = total - hideCnt;
+    for (var i = 0; i < total; i++) gr.appendChild(el("div", "bead " + (i < rem ? "a" : "hidden-bead")));
+    cl.appendChild(gr); cl.appendChild(el("div", "bead-label", "점선 " + hideCnt + "마리는 숨었어요"));
+    bg.appendChild(cl);
+    return bg;
+  }
+
+  /* Sea 3: 식 크기 대결 */
+  function genExpr(diff) {
+    if (diff === 1) {
+      if (Math.random() < 0.5) { var n = randInt(5, 19); return [n, String(n)]; }
+      var a = randInt(3, 9), b = randInt(2, 8); return [a + b, a + " + " + b];
+    } else if (diff === 2) {
+      if (Math.random() < 0.55) { var x = randInt(6, 12), y = randInt(4, 11); return [x + y, x + " + " + y]; }
+      var m = randInt(14, 24), s = randInt(3, 9); return [m - s, m + " − " + s];
+    } else {
+      var r = Math.random();
+      if (r < 0.4) { var p = randInt(15, 29), q = randInt(6, 15); return [p + q, p + " + " + q]; }
+      if (r < 0.75) { var u = randInt(30, 49), v = randInt(8, 19); return [u - v, u + " − " + v]; }
+      var k1 = randInt(6, 12), k2 = randInt(5, 10), k3 = randInt(3, 9);
+      return [k1 + k2 + k3, k1 + "+" + k2 + "+" + k3];
+    }
+  }
+
+  function renderSeaCompare() {
+    var stage = document.getElementById("sea-stage");
+    stage.innerHTML = "";
+    var diff = getDiff("sea");
+    var L, R;
+    do {
+      L = genExpr(diff); R = genExpr(diff);
+    } while (L[0] === R[0] || Math.abs(L[0] - R[0]) > (diff === 3 ? 6 : 8));
+    var askMore = diff === 1 ? true : Math.random() < 0.7;
+    var cL = pick(SEA_CARDS), cR = pick(SEA_CARDS);
+    var locked = false;
+
+    var ph = buildPromptHead(cL, askMore ? "어느 식이 더 클까요?" : "어느 식이 더 작을까요?",
+      diff === 3 ? "도전! 차이가 작아서 꼼꼼히 봐야 해요!" : "계산하고 더 알맞은 카드를 톡!");
+    stage.appendChild(ph.el);
+    stage.appendChild(el("div", "goal-pill" + (askMore ? "" : " less"), askMore ? "더 큰 쪽 찾기" : "더 작은 쪽 찾기"));
+
+    var vs = el("div", "vs-grid");
+    var fb = el("div", "feedback", nextGoalText("sea"));
+
+    function mkCard(pair, otherVal, creature, side) {
+      var btn = el("button", "vs-card", ""); btn.type = "button";
+      var ava = el("div", "guide-ava");
+      var img = document.createElement("img"); img.src = creature.img; img.alt = creature.name;
+      ava.appendChild(img); btn.appendChild(ava);
+      btn.appendChild(el("div", "vs-big", pair[1]));
+      btn.appendChild(el("span", "vs-tag", side));
+      btn.onclick = function () {
+        if (locked) return;
+        var win = askMore ? (pair[0] > otherVal) : (pair[0] < otherVal);
+        if (win) {
+          locked = true; btn.classList.add("correct");
+          var sign = L[0] > R[0] ? " > " : " < ";
+          celebrateCorrect("sea", ph.ava, fb, L[0] + sign + R[0] + " 정답!", renderSeaCompare);
+        } else {
+          streaks.sea = 0; updateScoreUI();
+          sfxTry("sea");
+          btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350);
+          fb.className = "feedback try";
+          fb.textContent = "두 값을 한 번 더 비교해 볼까요?";
+        }
+      };
+      return btn;
+    }
+
+    vs.appendChild(mkCard(L, R[0], cL, "왼쪽"));
+    vs.appendChild(mkCard(R, L[0], cR, "오른쪽"));
+    stage.appendChild(vs);
+    stage.appendChild(fb);
+  }
+
+  function renderSeaBook() {
+    renderBook("sea", SEA_CARDS, "진주", "모은 바다 친구", 22);
+  }
+
+  /* =====================================================
+   * BOT MODE (동생 · 6살)
+   * ===================================================== */
+  function renderBotTab(tab) {
+    clearNext();
+    botTab = tab;
+    document.querySelectorAll("[data-bot-tab]").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.botTab === tab);
+    });
+    if (tab === "count") renderBotCount();
+    else if (tab === "more") renderBotMore();
+    else if (tab === "seq") renderBotSeq();
+    else renderBotBook();
+  }
+
+  /* Bot 1: 하나씩 세기 + 두 색 합치기 */
+  function renderBotCount() {
+    var stage = document.getElementById("bot-stage");
+    stage.innerHTML = "";
+    var diff = getDiff("bot");
+    var guide = pick(BOT_CARDS);
+    var locked = false;
+    var cntA = 0, cntB = 0, total, maxSlots;
+
+    if (diff === 1) {
+      cntA = randInt(2, 7); total = cntA; maxSlots = 10;
+    } else if (diff === 2) {
+      cntA = randInt(5, 12); total = cntA; maxSlots = 15;
+    } else {
+      cntA = randInt(4, 8); cntB = randInt(3, 7); total = cntA + cntB; maxSlots = 15;
+    }
+
+    var qTxt = diff === 3
+      ? "노란 공 " + cntA + "개 + 분홍 공 " + cntB + "개는 모두?"
+      : "에너지 볼이 모두 몇 개일까요?";
+    var hTxt = diff === 3
+      ? "도전 보너스 에너지 +2! 하나씩 눌러 합쳐 세어 봐요"
+      : "공을 하나씩 콕콕 눌러서 세어 보세요!";
+
+    var ph = buildPromptHead(guide, qTxt, hTxt);
+    stage.appendChild(ph.el);
+
+    var counted = 0;
+    var countBadge = el("div", "display", "지금 센 공: 0개");
+    countBadge.style.fontSize = "16.5px"; countBadge.style.color = "#ffe28a";
+
+    var frame = el("div", "ten-frame");
+    for (var i = 0; i < maxSlots; i++) {
+      var cls = "frame-slot";
+      var clickable = i < total;
+      if (i < cntA) cls += " filled-bot";
+      else if (i < total) cls += " filled-bot-b";
+      var s = el("div", cls);
+      if (clickable) {
+        (function (slot) {
+          var on = false;
+          slot.onclick = function () {
+            if (on) return;
+            on = true; counted++;
+            slot.classList.add("counted");
+            slot.innerHTML = "";
+            slot.appendChild(el("span", "slot-num", String(counted)));
+            countBadge.textContent = "지금 센 공: " + counted + "개";
+            sfxBotCount(counted);
+          };
+        })(s);
+      }
+      frame.appendChild(s);
+    }
+    stage.appendChild(frame);
+
+    var fb = el("div", "feedback", nextGoalText("bot"));
+    stage.appendChild(fb);
+
+    var hRow = el("div", "helper-row");
+    var skipBtn = el("button", "tiny-btn", "다음 문제");
+    skipBtn.type = "button"; skipBtn.onclick = renderBotCount;
+    hRow.appendChild(countBadge); hRow.appendChild(skipBtn);
+    stage.appendChild(hRow);
+
+    var grid = el("div", "choice-grid cols-4");
+    makeChoices(total, 1, 15, 4).forEach(function (num) {
+      var btn = el("button", "choice-btn", String(num)); btn.type = "button";
+      btn.onclick = function () {
+        if (locked) return;
+        if (num === total) {
+          locked = true; btn.classList.add("correct");
+          celebrateCorrect("bot", ph.ava, fb, total + "개 충전 완료!", renderBotCount);
+        } else {
+          streaks.bot = 0; updateScoreUI();
+          sfxTry("bot");
+          btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350);
+          fb.className = "feedback try";
+          fb.textContent = "공을 하나씩 눌러 끝까지 세어 볼까?";
+        }
+      };
+      grid.appendChild(btn);
+    });
+    stage.appendChild(grid);
+  }
+
+  /* Bot 2: 양 비교 (더 많은 / 더 적은 / 간단 덧셈 비교) */
+  function renderBotMore() {
+    var stage = document.getElementById("bot-stage");
+    stage.innerHTML = "";
+    var diff = getDiff("bot");
+    var askMore = diff === 1 ? true : Math.random() < 0.65;
+    var cL = pick(BOT_CARDS), cR = pick(BOT_CARDS);
+    var locked = false;
+    var a, b, txtA = null, txtB = null;
+
+    if (diff === 1) {
+      do { a = randInt(1, 8); b = randInt(1, 8); } while (a === b);
+    } else if (diff === 2) {
+      a = randInt(4, 11);
+      b = a + pick([-2, -1, 1, 2]);
+      if (b < 2) b = a + 1;
+    } else {
+      var a1 = randInt(2, 6), a2 = randInt(2, 6);
+      var b1 = randInt(2, 6), b2 = randInt(2, 6);
+      a = a1 + a2; b = b1 + b2;
+      if (a === b) { b1++; b++; }
+      txtA = a1 + " + " + a2;
+      txtB = b1 + " + " + b2;
+    }
+
+    var ph = buildPromptHead(cL,
+      askMore ? "어느 로봇 에너지가 더 많을까요?" : "어느 로봇 에너지가 더 적을까요?",
+      diff === 2 ? "1~2개 차이뿐이에요! 잘 세어 보세요" : (diff === 3 ? "도전! 합쳐서 어느 쪽이 더 많은지 봐요!" : "더 알맞은 쪽을 콕!"));
+    stage.appendChild(ph.el);
+    stage.appendChild(el("div", "goal-pill" + (askMore ? "" : " less"), askMore ? "더 많은 쪽!" : "더 적은 쪽!"));
+
+    var vs = el("div", "vs-grid");
+    var fb = el("div", "feedback", nextGoalText("bot"));
+
+    function mkBotVs(cnt, other, bot, cls, label, expr) {
+      var btn = el("button", "vs-card", ""); btn.type = "button";
+      var ava = el("div", "guide-ava");
+      var img = document.createElement("img"); img.src = bot.img; img.alt = bot.name;
+      ava.appendChild(img); btn.appendChild(ava);
+      if (expr) {
+        var eb = el("div", "vs-big", expr); eb.style.fontSize = "26px";
+        btn.appendChild(eb);
+      }
+      var dots = el("div", "vs-dots");
+      for (var i = 0; i < cnt; i++) dots.appendChild(el("div", "vs-dot " + cls));
+      btn.appendChild(dots);
+      btn.appendChild(el("span", "vs-tag", label));
+      btn.onclick = function () {
+        if (locked) return;
+        var win = askMore ? (cnt > other) : (cnt < other);
+        if (win) {
+          locked = true; btn.classList.add("correct");
+          celebrateCorrect("bot", ph.ava, fb,
+            cnt + (cnt > other ? "개가 더 많아요!" : "개가 더 적어요!"), renderBotMore);
+        } else {
+          streaks.bot = 0; updateScoreUI();
+          sfxTry("bot");
+          btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350);
+          fb.className = "feedback try";
+          fb.textContent = askMore ? "더 많이 쌓인 쪽을 다시 봐요!" : "더 적은 쪽을 찾아볼까요?";
+        }
+      };
+      return btn;
+    }
+
+    vs.appendChild(mkBotVs(a, b, cL, "left-c", "왼쪽 로봇", txtA));
+    vs.appendChild(mkBotVs(b, a, cR, "right-c", "오른쪽 로봇", txtB));
+    stage.appendChild(vs);
+    stage.appendChild(fb);
+  }
+
+  /* Bot 3: 출발선 번호 (앞으로 / 거꾸로 / 뛰어세기!) */
+  function renderBotSeq() {
+    var stage = document.getElementById("bot-stage");
+    stage.innerHTML = "";
+    var diff = getDiff("bot");
+    var guide = pick(BOT_CARDS);
+    var locked = false;
+    var step = 1, start = 1, missIdx = randInt(1, 3), titleTxt, hintTxt;
+
+    if (diff === 1) {
+      step = 1; start = randInt(1, 5);
+      titleTxt = "빈 출발 번호를 채워 주세요!";
+      hintTxt = "차례대로 불러 보며 찾아요";
+    } else if (diff === 2) {
+      if (Math.random() < 0.5) {
+        step = 1; start = randInt(8, 15);
+        titleTxt = "큰 수 출발! 빈 번호는?";
+        hintTxt = "10 다음 숫자도 척척!";
+      } else {
+        step = -1; start = randInt(6, 15);
+        titleTxt = "거꾸로 카운트다운! 빈 번호는?";
+        hintTxt = "하나씩 작아지는 순서예요!";
+      }
+    } else {
+      if (Math.random() < 0.6) {
+        step = 2; start = pick([2, 4, 6, 8, 10]);
+        titleTxt = "점프 점프! 2씩 뛰어세기!";
+        hintTxt = "두 칸씩 커져요! 도전 에너지 +2";
+      } else {
+        step = 5; start = pick([5, 10, 15]);
+        titleTxt = "슈퍼 점프! 5씩 뛰어세기!";
+        hintTxt = "다섯 칸씩 쑥쑥! 도전 에너지 +2";
+      }
+    }
+
+    var seq = [];
+    for (var i = 0; i < 5; i++) seq.push(start + i * step);
+    var ans = seq[missIdx];
+    var minVal = Math.min.apply(null, seq);
+    var maxVal = Math.max.apply(null, seq);
+
+    var ph = buildPromptHead(guide, titleTxt, hintTxt);
+    stage.appendChild(ph.el);
+
+    var row = el("div", "track-row");
+    var blankPad = null;
+    for (var j = 0; j < 5; j++) {
+      var pad = el("div", "pad-box" + (j === missIdx ? " blank" : ""), j === missIdx ? "?" : String(seq[j]));
+      if (j === missIdx) blankPad = pad;
+      row.appendChild(pad);
+    }
+    stage.appendChild(row);
+
+    var lane = el("div", "runner-lane");
+    var bar = el("div", "runner-bar", "출발!");
+    lane.appendChild(bar); stage.appendChild(lane);
+
+    var fb = el("div", "feedback", nextGoalText("bot"));
+    stage.appendChild(fb);
+
+    var spread = Math.abs(step) >= 5 ? 10 : Math.abs(step) >= 2 ? 6 : 4;
+    var grid = el("div", "choice-grid cols-4");
+    makeChoices(ans, Math.max(0, minVal - spread), maxVal + spread, 4).forEach(function (num) {
+      var btn = el("button", "choice-btn", String(num)); btn.type = "button";
+      btn.onclick = function () {
+        if (locked) return;
+        if (num === ans) {
+          locked = true; btn.classList.add("correct");
+          blankPad.textContent = String(ans);
+          blankPad.classList.remove("blank"); blankPad.classList.add("solved");
+          bar.classList.add("go");
+          sfxLaunch();
+          celebrateCorrect("bot", ph.ava, fb, "부웅—! " + ans + "번 출발 성공!", renderBotSeq);
+        } else {
+          streaks.bot = 0; updateScoreUI();
+          sfxTry("bot");
+          btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350);
+          fb.className = "feedback try";
+          fb.textContent = step > 0 ? "앞 숫자에서 " + step + "만큼 더 커져요!" : "앞 숫자에서 1만큼 작아져요!";
+        }
+      };
+      grid.appendChild(btn);
+    });
+    stage.appendChild(grid);
+  }
+
+  function renderBotBook() {
+    renderBook("bot", BOT_CARDS, "에너지", "합류한 변신 로봇", 22);
+  }
+
+  function renderBook(mode, cards, unit, label, maxNeed) {
+    var stage = document.getElementById(mode + "-stage");
+    stage.innerHTML = "";
+    var score = getScore(mode);
+    var unlockedCount = cards.filter(function (c) { return isUnlocked(mode, c.id); }).length;
+
+    var pw = el("div", "prog-wrap");
+    var ph = el("div", "prog-head");
+    ph.appendChild(el("span", "", label + " " + unlockedCount + " / " + cards.length));
+    ph.appendChild(el("span", "", unit + " " + score + "개"));
+    pw.appendChild(ph);
+    var pb = el("div", "prog-bar");
+    var pf = el("div", "prog-fill " + mode);
+    pf.style.width = Math.min(100, (score / maxNeed) * 100) + "%";
+    pb.appendChild(pf); pw.appendChild(pb);
+    stage.appendChild(pw);
+
+    var grid = el("div", "collect-grid");
+    cards.forEach(function (card) {
+      var open = isUnlocked(mode, card.id);
+      var btn = el("button", "coll-card" + (open ? "" : " locked"), ""); btn.type = "button";
+      var iw = el("div", "coll-img");
+      var img = document.createElement("img"); img.src = card.img; img.alt = card.name;
+      iw.appendChild(img);
+      if (!open) {
+        var lo = el("div", "lock-overlay");
+        lo.innerHTML = LOCK_SVG;
+        lo.appendChild(el("span", "", unit + " " + card.need + "개"));
+        iw.appendChild(lo);
+      }
+      btn.appendChild(iw);
+      var bd = el("div", "coll-body");
+      bd.appendChild(el("h3", "coll-name", open ? card.name : "???"));
+      bd.appendChild(el("p", "coll-meta", open ? card.role : (mode === "sea" ? "조금만 더 풀면 열려요!" : "조금만 더 풀면 변신해요!")));
+      btn.appendChild(bd);
+      btn.onclick = function () {
+        if (open) {
+          if (mode === "sea") sfxBubblePop(4); else sfxTransform();
+          openCardModal(mode, card, false);
+        } else { sfxTry(mode); }
+      };
+      grid.appendChild(btn);
+    });
+    stage.appendChild(grid);
+
+    var rr = el("div", "reset-row");
+    var rb = el("button", "tiny-btn", "부모님용 · 기록 초기화"); rb.type = "button";
+    rb.onclick = function () { openResetModal(mode); };
+    rr.appendChild(rb); stage.appendChild(rr);
+  }
+
+  /* ---- Wire events ---- */
+  document.getElementById("enter-sea").addEventListener("click", function () { sfxBubblePop(2); goScreen("sea"); });
+  document.getElementById("enter-bot").addEventListener("click", function () { sfxTransform(); goScreen("bot"); });
+  document.querySelectorAll("[data-go='home']").forEach(function (b) {
+    b.addEventListener("click", function () { sfxBubblePop(0); goScreen("home"); });
+  });
+  document.querySelectorAll("[data-sea-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { sfxBubblePop(1); renderSeaTab(b.dataset.seaTab); });
+  });
+  document.querySelectorAll("[data-bot-tab]").forEach(function (b) {
+    b.addEventListener("click", function () { sfxBotCount(4); renderBotTab(b.dataset.botTab); });
+  });
+  document.querySelectorAll("#sea-diff .diff-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      lsSet("bm_sea_diff", b.dataset.d); syncDiffUI("sea"); sfxSplash(); renderSeaTab(seaTab);
+    });
+  });
+  document.querySelectorAll("#bot-diff .diff-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      lsSet("bm_bot_diff", b.dataset.d); syncDiffUI("bot"); sfxTransform(); renderBotTab(botTab);
+    });
+  });
+  document.getElementById("btn-sound-home").addEventListener("click", toggleSound);
+  document.getElementById("btn-sound-sea").addEventListener("click", toggleSound);
+  document.getElementById("btn-sound-bot").addEventListener("click", toggleSound);
+
+  initAmbient();
+  updateSoundButtons();
+  updateScoreUI();
+})();
+</script>
+</body>
+</html>
