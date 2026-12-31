@@ -657,6 +657,56 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
 .action-strip.cols-4 { grid-template-columns: 0.92fr 1.05fr 0.85fr 0.88fr; gap: 5px; }
 .action-strip.cols-4 .act-pill { font-size: 12px; padding: 6px 4px; gap: 2px; white-space: nowrap; }
 .act-pill.fuse-btn { background: linear-gradient(135deg, #e8590c, #d9480f, #c2255c); border-color: #ffd8a8; box-shadow: 0 3px 12px rgba(232,89,12,0.45); }
+.act-pill.gugu-btn { background: linear-gradient(135deg, #0ea5a4, #0284c7); border-color: #99f6e4; box-shadow: 0 3px 12px rgba(14,165,164,0.42); }
+.gugu-dan-bar {
+  display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; min-width: 0;
+}
+.gugu-chip {
+  appearance: none; border: 1.5px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.10);
+  color: rgba(248,251,255,0.92); border-radius: 10px; min-height: 36px; padding: 3px 1px;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 12.5px; cursor: pointer;
+  white-space: nowrap; text-align: center;
+}
+.gugu-chip.active {
+  background: #5eead4; border-color: #ccfbf1; color: #052e2b;
+  box-shadow: 0 3px 10px rgba(94,234,212,0.35);
+}
+.gugu-chip:active { transform: scale(0.92); }
+.gugu-meta-row {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+}
+.gugu-badge {
+  display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 13px;
+  background: rgba(14,165,164,0.24); border: 1.5px solid rgba(94,234,212,0.52); color: #ccfbf1;
+}
+.gugu-badge.hard {
+  background: rgba(255,123,92,0.24); border-color: rgba(255,190,170,0.6); color: #ffe4dc;
+}
+.gugu-hint-box {
+  background: rgba(3, 28, 42, 0.72); border: 1.5px dashed rgba(94,234,212,0.55);
+  border-radius: 16px; padding: 10px 12px; display: none; flex-direction: column; gap: 8px;
+}
+.gugu-hint-box.show { display: flex; }
+.gugu-hint-txt {
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 14.5px; color: #99f6e4; text-align: center; line-height: 1.35;
+}
+.gugu-dot-groups {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+}
+.gugu-grp {
+  display: inline-flex; flex-wrap: wrap; gap: 2.5px; padding: 4px 5px; border-radius: 9px;
+  background: rgba(94,234,212,0.12); border: 1px solid rgba(94,234,212,0.34);
+  max-width: 100%; justify-content: center; align-items: center;
+}
+.gugu-dot {
+  width: 9px; height: 9px; border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, #ffffff, #5eead4 65%, #0d9488);
+  box-shadow: 0 0 4px rgba(94,234,212,0.6);
+}
+.gugu-grp-lbl {
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 10px; color: #ccfbf1; margin-left: 2px;
+}
 .fusion-list { display: grid; grid-template-columns: 1fr; gap: 11px; }
 .fuse-card {
   border-radius: 20px; padding: 12px;
@@ -842,7 +892,8 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
       <button class="mode-tab sea-tab" data-sea-tab="book" type="button">바다 도감<span class="tab-dot" id="sea-up-dot"></span></button>
     </div>
 
-    <div class="action-strip">
+    <div class="action-strip cols-4">
+      <button class="act-pill gugu-btn" id="sea-gugu-btn" type="button">✖️ 구구단</button>
       <button class="act-pill boss-btn" id="sea-boss-btn" type="button">⚔️ 보스전</button>
       <button class="act-pill shop-btn" id="sea-shop-btn" type="button">🛒 상점</button>
       <button class="act-pill chest-pill" id="sea-chest-pill" type="button">🎁 0/10</button>
@@ -1407,12 +1458,12 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
 
   function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
 
-  function addReward(mode) {
+  function addReward(mode, overrideGain) {
     var sKey = mode === "sea" ? "bm_sea_pearls" : "bm_bot_bolts";
     var cKey = "bm_" + mode + "_solved";
     streaks[mode]++;
     var rewardMap = { 1: 1, 2: 2, 3: 3 };
-    var gain = rewardMap[getDiff(mode)] || 1;
+    var gain = (typeof overrideGain === "number") ? overrideGain : (rewardMap[getDiff(mode)] || 1);
     var starBonus = getStarPearlBonus(mode);
     var pLv = getPartnerLv(mode);
     var streakAmt = pLv >= 5 ? 2 : 1;
@@ -1447,11 +1498,11 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
     return { card: null, gain: totalGain, bonus: bonus, starBonus: starBonus, lucky2x: lucky2x, fever: feverMult > 1, startedFever: startedFever, gotChest: gotChest };
   }
 
-  function penalizeWrong(mode) {
+  function penalizeWrong(mode, overridePen) {
     streaks[mode] = 0;
     if (mode !== "sea") { updateScoreUI(); return { lost: 0, text: "" }; }
     var penMap = { 1: 1, 2: 2, 3: 3 };
-    var want = penMap[getDiff(mode)] || 1;
+    var want = (typeof overridePen === "number") ? overridePen : (penMap[getDiff(mode)] || 1);
     var actual = Math.min(want, getSpare(mode));
     if (actual > 0) {
       var cur = lsGetInt("bm_sea_pearls", 0);
@@ -1648,6 +1699,14 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
 
   function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function shuffle(a) {
+    var b = a.slice();
+    for (var i = b.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = b[i]; b[i] = b[j]; b[j] = t;
+    }
+    return b;
+  }
   function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt !== undefined) e.textContent = txt; return e; }
   function makeChoices(ans, min, max, count) {
     var set = [ans], guard = 0;
@@ -1726,10 +1785,14 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
 
   function syncDiffUI(mode) {
     var d = getDiff(mode);
+    var guguLabels = { 1: "쉬움 +4", 2: "보통 +5", 3: "도전 +6" };
+    var baseLabels = { 1: "쉬움 +1", 2: "보통 +2", 3: "도전 +3" };
+    var useGugu = (mode === "sea" && seaTab === "gugu");
     document.querySelectorAll("#" + mode + "-diff .diff-btn").forEach(function (b) {
       var v = parseInt(b.dataset.d, 10);
       b.classList.toggle("active", v === d);
       b.classList.toggle("hard", v === 3 && v === d);
+      b.textContent = (useGugu ? guguLabels : baseLabels)[v] || b.textContent;
     });
   }
 
@@ -1953,8 +2016,8 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
   function closeModal() { document.getElementById("modal-bg").classList.remove("open"); }
   document.getElementById("modal-bg").addEventListener("click", function (e) { if (e.target === this) closeModal(); });
 
-  function celebrateCorrect(mode, guideAva, fbEl, msgBase, onNext) {
-    var res = addReward(mode);
+  function celebrateCorrect(mode, guideAva, fbEl, msgBase, onNext, overrideGain) {
+    var res = addReward(mode, overrideGain);
     sfxGood(mode); burstConfetti(false, mode === "sea");
     if (mode === "bot" && !res.card) setTimeout(function () { playVoice("v_good"); }, 220);
     if (guideAva) { guideAva.classList.remove("happy"); void guideAva.offsetWidth; guideAva.classList.add("happy"); }
@@ -1982,11 +2045,14 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
   function renderSeaTab(tab) {
     clearNext(); seaTab = tab;
     document.querySelectorAll("[data-sea-tab]").forEach(function (b) { b.classList.toggle("active", b.dataset.seaTab === tab); });
+    var gb = document.getElementById("sea-gugu-btn"); if (gb) gb.classList.toggle("active-mode", tab === "gugu");
     var bb = document.getElementById("sea-boss-btn"); if (bb) bb.classList.toggle("active-mode", tab === "boss");
     var sb = document.getElementById("sea-shop-btn"); if (sb) sb.classList.toggle("active-mode", tab === "shop");
+    syncDiffUI("sea");
     if (tab === "ten") renderSeaTen();
     else if (tab === "story") renderSeaStory();
     else if (tab === "cmp") renderSeaCompare();
+    else if (tab === "gugu") renderSeaGugu();
     else if (tab === "boss") startSeaBoss();
     else if (tab === "shop") renderShop("sea");
     else renderSeaBook();
@@ -2344,6 +2410,189 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
     }
     vs.appendChild(mk(L, R[0], cL, "왼쪽")); vs.appendChild(mk(R, L[0], cR, "오른쪽")); stage.appendChild(vs); stage.appendChild(fb);
   }
+  function makeGuguChoices(ans, a, b, isFactor) {
+    var set = [ans];
+    var cands = isFactor
+      ? [ans - 1, ans + 1, ans - 2, ans + 2, ans - 3, ans + 3]
+      : [ans + a, ans - a, ans + b, ans - b, (a + 1) * b, (a - 1) * b, a * (b + 1), a * (b - 1), ans + 1, ans - 1, ans + 2, ans - 2];
+    cands = shuffle(cands);
+    var lo = isFactor ? 1 : 2, hi = isFactor ? 9 : 81;
+    for (var i = 0; i < cands.length && set.length < 4; i++) {
+      var v = cands[i];
+      if (v >= lo && v <= hi && set.indexOf(v) === -1) set.push(v);
+    }
+    var guard = 0;
+    while (set.length < 4 && guard < 40) {
+      guard++;
+      var rv = isFactor ? randInt(1, 9) : randInt(Math.max(2, ans - 12), Math.min(81, ans + 12));
+      if (set.indexOf(rv) === -1) set.push(rv);
+    }
+    return set.sort(function (x, y) { return x - y; });
+  }
+
+  function renderSeaGugu() {
+    var stage = document.getElementById("sea-stage"); stage.innerHTML = "";
+    var diff = getDiff("sea");
+    var gRewardMap = { 1: 4, 2: 5, 3: 6 };
+    var gReward = gRewardMap[diff] || 4;
+    var savedDan = lsGetInt("bm_sea_gugu_dan", 0);
+    if (savedDan !== 0 && (savedDan < 2 || savedDan > 9)) savedDan = 0;
+    var guide = getPartnerCard("sea") || pick(SEA_CARDS);
+    var locked = false;
+
+    // Dan selector chips (전체, 2~9단)
+    var danBar = el("div", "gugu-dan-bar");
+    var danList = [0, 2, 3, 4, 5, 6, 7, 8, 9];
+    danList.forEach(function (dv) {
+      var chip = el("button", "gugu-chip" + (savedDan === dv ? " active" : ""), dv === 0 ? "전체" : (dv + "단"));
+      chip.type = "button";
+      chip.dataset.dan = String(dv);
+      chip.onclick = function () {
+        lsSet("bm_sea_gugu_dan", dv);
+        sfxBubblePop(Math.min(4, Math.max(0, dv - 2)));
+        renderSeaGugu();
+      };
+      danBar.appendChild(chip);
+    });
+    stage.appendChild(danBar);
+
+    // Pure multiplication table (2~9단 only)
+    var a, b;
+    if (savedDan > 0) {
+      a = savedDan;
+      b = (diff === 1) ? randInt(1, 5) : randInt(2, 9);
+    } else {
+      if (diff === 1) {
+        a = pick([2, 3, 4, 5]);
+        b = randInt(1, 9);
+      } else if (diff === 2) {
+        a = Math.random() < 0.7 ? pick([6, 7, 8, 9]) : pick([2, 3, 4, 5]);
+        b = randInt(2, 9);
+      } else {
+        a = Math.random() < 0.65 ? pick([6, 7, 8, 9]) : pick([2, 3, 4, 5]);
+        b = randInt(2, 9);
+      }
+    }
+    var prod = a * b;
+    var qType = "prod"; // "prod" | "missB" | "missA"
+    if (diff === 3) {
+      var r = Math.random();
+      if (r < 0.45) qType = "missB";
+      else if (r < 0.68) qType = "missA";
+    }
+    var ans = (qType === "prod") ? prod : (qType === "missB" ? b : a);
+    var isFactor = (qType !== "prod");
+
+    var qText = (savedDan > 0 ? savedDan + "단! " : "")
+      + (diff === 3 && isFactor ? "빈칸에 들어갈 숫자는?" : (a + " × " + b + " 얼마일까요?"));
+    var hintSub = diff === 1 ? "2~5단 구구단 · 똑같은 수 묶음!"
+      : diff === 2 ? "2~9단 구구단 · 6·7·8·9단 집중!"
+      : (isFactor ? "거꾸로 구구단! 몇 번 곱해야 할까요?" : "2~9단 전체 도전!");
+    var ph = buildPromptHead(guide, qText, hintSub);
+    stage.appendChild(ph.el);
+
+    var metaRow = el("div", "gugu-meta-row");
+    var badge = el("span", "gugu-badge" + (diff === 3 ? " hard" : ""),
+      "✖️ 구구단 전용 · 정답 진주 +" + gReward + " / 오답 −" + gReward);
+    metaRow.appendChild(badge);
+    stage.appendChild(metaRow);
+
+    var eq = el("div", "eq-box");
+    var blank = el("span", "eq-blank", "?");
+    if (qType === "prod") {
+      eq.appendChild(el("span", "", String(a)));
+      eq.appendChild(el("span", "", "×"));
+      eq.appendChild(el("span", "", String(b)));
+      eq.appendChild(el("span", "", "="));
+      eq.appendChild(blank);
+    } else if (qType === "missB") {
+      eq.appendChild(el("span", "", String(a)));
+      eq.appendChild(el("span", "", "×"));
+      eq.appendChild(blank);
+      eq.appendChild(el("span", "", "= " + prod));
+    } else {
+      eq.appendChild(blank);
+      eq.appendChild(el("span", "", "×"));
+      eq.appendChild(el("span", "", String(b)));
+      eq.appendChild(el("span", "", "= " + prod));
+    }
+    stage.appendChild(eq);
+
+    // Visual grouped-pearl hint (shown on tap)
+    var hintBox = el("div", "gugu-hint-box");
+    var hintTxt = el("div", "gugu-hint-txt");
+    if (qType === "missB") {
+      hintTxt.textContent = a + "씩 뛰어서 " + prod + "까지 몇 번인지 세어 보세요!";
+    } else if (qType === "missA") {
+      hintTxt.textContent = "어떤 수를 " + b + "번 더하면 " + prod + "이 될까요?";
+    } else {
+      var parts = [];
+      for (var p = 0; p < b; p++) parts.push(a);
+      var skips = [];
+      for (var s = 1; s < b; s++) skips.push(a * s);
+      hintTxt.textContent = a + "이 " + b + "번! " + parts.join(" + ")
+        + (skips.length ? ("  (" + skips.join(", ") + ", ?)") : "");
+    }
+    hintBox.appendChild(hintTxt);
+    if (qType === "prod") {
+      var groups = el("div", "gugu-dot-groups");
+      for (var g = 0; g < b; g++) {
+        var grp = el("div", "gugu-grp");
+        for (var d = 0; d < a; d++) grp.appendChild(el("span", "gugu-dot"));
+        groups.appendChild(grp);
+      }
+      hintBox.appendChild(groups);
+    } else if (qType === "missB") {
+      var g2 = el("div", "gugu-dot-groups");
+      for (var k = 1; k <= Math.min(b - 1, 8); k++) {
+        var grp2 = el("div", "gugu-grp");
+        grp2.appendChild(el("span", "gugu-grp-lbl", (a * k) + ""));
+        g2.appendChild(grp2);
+      }
+      var grpLast = el("div", "gugu-grp");
+      grpLast.appendChild(el("span", "gugu-grp-lbl", "··· " + prod));
+      g2.appendChild(grpLast);
+      hintBox.appendChild(g2);
+    }
+    stage.appendChild(hintBox);
+
+    var fb = el("div", "feedback", nextGoalText("sea"));
+    stage.appendChild(fb);
+
+    var hRow = el("div", "helper-row");
+    var hintBtn = el("button", "tiny-btn", "반짝 힌트"); hintBtn.type = "button";
+    hintBtn.onclick = function () {
+      sfxSplash();
+      hintBox.classList.add("show");
+      fb.className = "feedback try";
+      fb.textContent = qType === "missA" ? "보기를 하나씩 넣어 곱해 보세요!"
+        : qType === "missB" ? "뛰어 세기 묶음을 세어 보세요!"
+        : (a + "씩 " + b + "번 묶어 보세요!");
+    };
+    var skipBtn = el("button", "tiny-btn", "다음 문제"); skipBtn.type = "button"; skipBtn.onclick = renderSeaGugu;
+    hRow.appendChild(hintBtn); hRow.appendChild(skipBtn); stage.appendChild(hRow);
+
+    var grid = el("div", "choice-grid cols-4");
+    makeGuguChoices(ans, a, b, isFactor).forEach(function (num) {
+      var btn = el("button", "choice-btn", String(num)); btn.type = "button";
+      btn.onclick = function () {
+        if (locked) return;
+        if (num === ans) {
+          locked = true; btn.classList.add("correct");
+          blank.textContent = String(ans); blank.classList.add("solved");
+          celebrateCorrect("sea", ph.ava, fb, a + " × " + b + " = " + prod + "!", renderSeaGugu, gReward);
+        } else {
+          var gp = penalizeWrong("sea", gReward); sfxTry("sea");
+          btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350);
+          fb.className = "feedback try";
+          fb.textContent = "조금 아쉽네! " + a + "단을 다시 생각해 볼까요?" + gp.text;
+        }
+      };
+      grid.appendChild(btn);
+    });
+    stage.appendChild(grid);
+  }
+
   function renderSeaBook() { renderBook("sea", SEA_CARDS, "진주", "모은 바다 친구", 760); }
 
   /* ===== BOT MODE ===== */
@@ -2822,6 +3071,7 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
   document.querySelectorAll("[data-bot-tab]").forEach(function (b) { b.addEventListener("click", function () { sfxBotCount(4); renderBotTab(b.dataset.botTab); }); });
   document.querySelectorAll("#sea-diff .diff-btn").forEach(function (b) { b.addEventListener("click", function () { lsSet("bm_sea_diff", b.dataset.d); syncDiffUI("sea"); sfxSplash(); renderSeaTab(seaTab); }); });
   document.querySelectorAll("#bot-diff .diff-btn").forEach(function (b) { b.addEventListener("click", function () { lsSet("bm_bot_diff", b.dataset.d); syncDiffUI("bot"); sfxTransform(); renderBotTab(botTab); }); });
+  document.getElementById("sea-gugu-btn").addEventListener("click", function () { sfxTransform(); renderSeaTab("gugu"); });
   document.getElementById("sea-boss-btn").addEventListener("click", function () { renderSeaTab("boss"); });
   document.getElementById("sea-shop-btn").addEventListener("click", function () { sfxBubblePop(3); renderSeaTab("shop"); });
   document.getElementById("bot-bond-btn").addEventListener("click", function () { sfxTransform(); renderBotTab("bond"); });
