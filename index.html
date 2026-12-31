@@ -400,26 +400,26 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
 
     <div class="home-hero">
       <h1 class="home-title display">형제 숫자 놀이터</h1>
-      <p class="home-sub">바다 친구 15종 · 로봇 6대 · 카드 Lv.3 진화 업그레이드!</p>
+      <p class="home-sub">바다 친구 30종 · 로봇 6대 · 카드 Lv.3 진화 업그레이드!</p>
     </div>
 
     <div class="portal-grid">
       <button class="portal-card portal-sea" id="enter-sea" type="button">
         <div class="portal-head">
-          <span class="age-badge">형아 · 초1 · 도감 15장</span>
+          <span class="age-badge">형아 · 초1 · 도감 30장</span>
           <span class="portal-stat" id="home-sea-stat">진주 0개</span>
         </div>
         <div>
           <h2 class="portal-title display">심해 숫자 탐험대</h2>
-          <p class="portal-desc">앵무조개·바닷가재·왕꽃게·투구게·거북·해마·만타·범고래·대왕고래까지! 진주로 카드 황금 전설 진화!</p>
+          <p class="portal-desc">문어·앵무조개·바닷가재·귀상어·일각고래·초롱아귀·해달·고래상어까지 30종! 진주로 황금 전설 진화!</p>
         </div>
         <div class="portal-cast">
-          <div class="mini-ava"><img src="img/nautilus.jpg" alt="앵무조개"></div>
-          <div class="mini-ava"><img src="img/lobster.jpg" alt="바닷가재"></div>
-          <div class="mini-ava"><img src="img/crab.jpg" alt="왕꽃게"></div>
-          <div class="mini-ava"><img src="img/shark.jpg" alt="상어"></div>
-          <div class="mini-ava"><img src="img/orca.jpg" alt="범고래"></div>
-          <div class="mini-ava"><img src="img/whale.jpg" alt="대왕고래"></div>
+          <div class="mini-ava"><img src="img/dolphin.jpg" alt="병코돌고래"></div>
+          <div class="mini-ava"><img src="img/narwhal.jpg" alt="일각고래"></div>
+          <div class="mini-ava"><img src="img/hammerhead.jpg" alt="귀상어"></div>
+          <div class="mini-ava"><img src="img/angler.jpg" alt="초롱아귀"></div>
+          <div class="mini-ava"><img src="img/otter.jpg" alt="해달"></div>
+          <div class="mini-ava"><img src="img/whaleshark.jpg" alt="고래상어"></div>
         </div>
       </button>
 
@@ -535,11 +535,25 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       stats: [["다리", 10, "개"], ["속도", 70, "점"], ["점프", 80, "점"]]
     },
     {
+      id: "starfish", name: "불가사리", need: 5, img: "img/starfish.jpg", role: "별 모양 마법사",
+      fact: "몸이 5개의 별 팔로 되어 있고, 팔 하나를 잃어도 다시 자라나요!",
+      lv2: "팔 아래 작은 빨판 다리가 수백 개나 달려 천천히 걸어 다녀요!",
+      lv3: "전설의 재생 별빛! 10개가 넘는 팔을 가진 불가사리도 있대요!",
+      stats: [["팔", 5, "개"], ["재생력", 99, "점"], ["반짝", 88, "점"]]
+    },
+    {
       id: "crab", name: "왕꽃게", need: 6, img: "img/crab.jpg", role: "옆걸음 튼튼 기사",
       fact: "게는 다리가 10개인데 앞 2개는 멋진 집게발이에요!",
       lv2: "옆으로 총총 걷는 게 가장 빠르대요. 갑옷도 엄청 단단!",
       lv3: "전설의 쌍집게 대장! 자라면서 더 큰 껍데기로 갈아입어요!",
       stats: [["집게힘", 88, "점"], ["갑옷", 84, "점"], ["속도", 66, "점"]]
+    },
+    {
+      id: "clownfish", name: "흰동가리", need: 8, img: "img/clownfish.jpg", role: "산호초 인기 스타",
+      fact: "독이 있는 말미잘 속에서 안전하게 살며 서로 지켜 주는 단짝!",
+      lv2: "몸에 미끈한 보호막이 있어 말미잘 독침에도 끄떡없어요!",
+      lv3: "전설의 줄무늬 대장! 태어난 산호초를 꼭 지키는 용감한 친구!",
+      stats: [["친화력", 98, "점"], ["방어", 86, "점"], ["귀여움", 99, "점"]]
     },
     {
       id: "jellyfish", name: "반짝 해파리", need: 9, img: "img/jellyfish.jpg", role: "네온 빛 요정",
@@ -549,11 +563,25 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       stats: [["수분", 95, "%"], ["빛나기", 92, "점"], ["신비", 90, "점"]]
     },
     {
+      id: "seaurchin", name: "성게", need: 11, img: "img/seaurchin.jpg", role: "가시 방패 공",
+      fact: "보라색 뾰족 가시가 사방을 지켜 주는 바다의 고슴도치!",
+      lv2: "가시 사이로 나온 작은 관발로 바위 위를 꼼지락 걸어 다녀요!",
+      lv3: "전설의 보라 방패! 바위 위 해초를 갉아 바다를 깨끗이 해요!",
+      stats: [["가시", 95, "점"], ["방패", 93, "점"], ["균형", 82, "점"]]
+    },
+    {
       id: "seahorse", name: "황금 해마", need: 12, img: "img/seahorse.jpg", role: "똑바로 서는 용",
       fact: "돌돌 말린 꼬리로 해초를 꼭 붙잡고 똑바로 서서 헤엄쳐요!",
       lv2: "놀랍게도 아기 해마는 아빠 배 주머니에서 태어난대요!",
       lv3: "전설의 황금 수호자! 두 눈이 따로따로 돌아가며 사방을 봐요!",
       stats: [["균형", 90, "점"], ["매력", 94, "점"], ["숨기", 86, "점"]]
+    },
+    {
+      id: "puffer", name: "가시복", need: 14, img: "img/puffer.jpg", role: "빵빵 풍선 물고기",
+      fact: "놀라면 물을 꿀꺽 마셔 공처럼 빵빵하게 부풀어 오르는 귀요미!",
+      lv2: "가시까지 쭈뼛 세우면 큰 물고기도 한입에 못 삼켜요!",
+      lv3: "전설의 모래 예술가! 바다 바닥에 멋진 동그라미 무늬를 그려요!",
+      stats: [["부풀기", 99, "점"], ["방어", 90, "점"], ["예술", 88, "점"]]
     },
     {
       id: "lobster", name: "바닷가재", need: 16, img: "img/lobster.jpg", role: "붉은 갑옷 전사",
@@ -563,11 +591,25 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       stats: [["집게힘", 95, "점"], ["갑옷", 92, "점"], ["수명", 90, "점"]]
     },
     {
+      id: "seal", name: "하프물범", need: 19, img: "img/seal.jpg", role: "하얀 눈꽃 천사",
+      fact: "하얀 솜사탕 털을 입고 얼음 위를 떼굴떼굴 노는 아기 물범!",
+      lv2: "물속에선 콧구멍을 딱 닫고 숨을 오래 참으며 씽씽 수영해요!",
+      lv3: "전설의 극지 수영왕! 두꺼운 지방층 덕분에 찬 바다도 거뜬!",
+      stats: [["귀여움", 100, "점"], ["수영", 92, "점"], ["추위", 98, "점"]]
+    },
+    {
       id: "squid", name: "빛나는 오징어", need: 20, img: "img/squid.jpg", role: "10촉수 제트기",
       fact: "짧은 팔 8개 + 긴 촉완 2개! 합쳐서 모두 10개예요!",
       lv2: "몸속 물대포를 뿜어 바다의 제트기처럼 빠르게 날아요!",
       lv3: "전설의 대왕 네온! 큰 눈으로 어두운 심해도 훤히 봐요!",
       stats: [["팔", 10, "개"], ["제트", 94, "점"], ["반짝", 90, "점"]]
+    },
+    {
+      id: "otter", name: "해달", need: 23, img: "img/otter.jpg", role: "조개 줍는 장인",
+      fact: "둥실 누워 배 위에 돌을 올리고 조개를 딱딱! 깨 먹는 똑똑이!",
+      lv2: "잘 때 떠내려가지 않으려고 친구랑 손을 꼭 잡고 잔대요!",
+      lv3: "전설의 황금 주머니! 겨드랑이에 아끼는 돌을 넣어 다니는 귀여움!",
+      stats: [["지능", 96, "점"], ["손재주", 99, "점"], ["친화력", 100, "점"]]
     },
     {
       id: "turtle", name: "에메랄드 거북", need: 24, img: "img/turtle.jpg", role: "바다 나그네",
@@ -577,11 +619,25 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       stats: [["여행력", 96, "점"], ["갑옷", 90, "점"], ["지혜", 92, "점"]]
     },
     {
+      id: "penguin", name: "황제펭귄", need: 27, img: "img/penguin.jpg", role: "턱시도 잠수 챔피언",
+      fact: "하늘은 못 날지만 물속에선 새처럼 날아다니는 최고 잠수부!",
+      lv2: "500m 넘는 깊은 바다까지 잠수할 수 있는 멋진 턱시도 기사!",
+      lv3: "전설의 얼음 왕자! 아빠가 발등 위에서 알을 따뜻하게 품어요!",
+      stats: [["잠수", 98, "점"], ["속도", 94, "점"], ["협동", 97, "점"]]
+    },
+    {
       id: "nautilus", name: "앵무조개", need: 28, img: "img/nautilus.jpg", role: "나선 잠수함",
       fact: "5억 년 전부터 살아온 '살아있는 화석'! 아름다운 나선 껍데기!",
       lv2: "껍데기 속 방마다 공기와 물을 조절해 잠수함처럼 떠요!",
       lv3: "전설의 황금 비율! 수학자도 감탄하는 완벽한 나선 무늬!",
       stats: [["역사", 99, "점"], ["잠수", 92, "점"], ["촉수", 90, "개"]]
+    },
+    {
+      id: "dolphin", name: "병코돌고래", need: 32, img: "img/dolphin.jpg", role: "점프 수다쟁이",
+      fact: "휘파람 소리로 친구를 이름처럼 불러 주는 바다의 인기 스타!",
+      lv2: "초음파 메아리를 보내 눈이 안 보이는 곳도 딱! 알아채요!",
+      lv3: "전설의 서핑 마스터! 파도를 타고 높이 뛰어오르는 재주꾼!",
+      stats: [["지능", 99, "점"], ["점프", 97, "점"], ["친화력", 100, "점"]]
     },
     {
       id: "manta", name: "만타가오리", need: 33, img: "img/manta.jpg", role: "바다의 비행사",
@@ -591,11 +647,25 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       stats: [["날개", 96, "점"], ["우아함", 98, "점"], ["지능", 94, "점"]]
     },
     {
+      id: "beluga", name: "벨루가", need: 37, img: "img/beluga.jpg", role: "바다의 카나리아",
+      fact: "새하얀 몸으로 항상 웃는 얼굴! 노래를 정말 잘 불러요!",
+      lv2: "동그란 이마(멜론)로 소리를 모아 멋진 물방울 고리도 만들어요!",
+      lv3: "전설의 흰 천사! 목이 부드럽게 돌아가 뒤쪽도 쏙! 봐요!",
+      stats: [["노래", 99, "점"], ["귀여움", 100, "점"], ["유연함", 95, "점"]]
+    },
+    {
       id: "horseshoe", name: "투구게", need: 38, img: "img/horseshoe.jpg", role: "고대 방패 기사",
       fact: "공룡보다 훨씬 먼저 살았던 진짜 고대 투구 모양 친구!",
       lv2: "등딱지 위에 눈이 무려 10개나 있어 빛을 잘 느껴요!",
       lv3: "전설의 수호 기사! 파란 피로 사람들을 지켜 주는 고마운 친구!",
       stats: [["방패", 97, "점"], ["역사", 98, "점"], ["눈", 10, "개"]]
+    },
+    {
+      id: "narwhal", name: "일각고래", need: 43, img: "img/narwhal.jpg", role: "바다의 유니콘",
+      fact: "머리에 빙글빙글 길고 멋진 황금 뿔을 단 신비한 고래!",
+      lv2: "사실 그 뿔은 위턱 왼쪽 이빨이 길게 자란 특별 센서예요!",
+      lv3: "전설의 북극 유니콘! 물의 온도와 짠맛을 뿔로 느낄 수 있대요!",
+      stats: [["뿔", 100, "점"], ["신비", 99, "점"], ["희귀", 98, "점"]]
     },
     {
       id: "shark", name: "푸른 상어", need: 44, img: "img/shark.jpg", role: "슈퍼 스피드 헌터",
@@ -605,11 +675,25 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       stats: [["속도", 98, "점"], ["후각", 99, "점"], ["이빨", 100, "점"]]
     },
     {
+      id: "swordfish", name: "황새치", need: 49, img: "img/swordfish.jpg", role: "번개 검객",
+      fact: "긴 칼 같은 부리로 물을 가르며 총알처럼 달리는 검사!",
+      lv2: "머리 속 난로로 눈과 뇌를 따뜻하게 유지해 찬 바다에서도 명중!",
+      lv3: "전설의 시속 100km! 바다의 스포츠카 같은 최강 스피드!",
+      stats: [["속도", 100, "점"], ["검술", 98, "점"], ["추적", 96, "점"]]
+    },
+    {
       id: "orca", name: "범고래", need: 50, img: "img/orca.jpg", role: "바다의 검은 기사",
       fact: "가족끼리 노래하듯 신호를 주고받으며 함께 수영해요!",
       lv2: "바다에서 가장 똑똑한 전략가! 무리마다 고유한 언어가 있어요!",
       lv3: "전설의 오션 챔프! 천적이 없는 최강 협동 팀장!",
       stats: [["협동", 100, "점"], ["속도", 96, "점"], ["지능", 99, "점"]]
+    },
+    {
+      id: "angler", name: "초롱아귀", need: 56, img: "img/angler.jpg", role: "심해 등불 탐험가",
+      fact: "머리 위 빛나는 황금 등불로 캄캄한 깊은 바다를 밝혀요!",
+      lv2: "빛을 내는 신비한 친구들과 함께 살아가는 심해의 밤하늘 별!",
+      lv3: "전설의 램프 마스터! 아무리 깊고 어두운 바다도 무섭지 않아요!",
+      stats: [["등불", 100, "점"], ["신비", 98, "점"], ["용기", 99, "점"]]
     },
     {
       id: "ammonite", name: "황금 암모나이트", need: 57, img: "img/ammonite.jpg", role: "고대 바다 보물",
@@ -619,11 +703,32 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       stats: [["희귀", 99, "점"], ["나선", 100, "점"], ["역사", 100, "점"]]
     },
     {
+      id: "sunfish", name: "개복치", need: 64, img: "img/sunfish.jpg", role: "둥근 거인 해바라기",
+      fact: "자동차만 한 커다란 동그라미 몸! 햇살 쬐며 둥실 떠요!",
+      lv2: "알을 한 번에 수억 개나 낳는 엄청난 생명력의 주인공!",
+      lv3: "전설의 파도 왕! 해파리만 냠냠 먹으며 커지는 순둥이 거인!",
+      stats: [["크기", 99, "점"], ["순둥이", 100, "점"], ["희귀", 96, "점"]]
+    },
+    {
       id: "whale", name: "바다왕 대왕고래", need: 65, img: "img/whale.jpg", role: "오션 킹",
       fact: "지구에 살았던 동물 중 가장 큰 거대하고 다정한 바다의 왕!",
       lv2: "노래 소리가 수백 km 먼 바다 끝까지 울려 퍼져요!",
-      lv3: "초전설 오션 엠퍼러! 바다 도감 15종을 정복한 최고 영웅!",
+      lv3: "초전설 오션 엠퍼러! 바다를 품은 가장 거대한 왕!",
       stats: [["크기", 100, "점"], ["노래", 100, "점"], ["품격", 100, "점"]]
+    },
+    {
+      id: "hammerhead", name: "귀상어", need: 76, img: "img/hammerhead.jpg", role: "망치 머리 레이더",
+      fact: "양옆으로 넓게 뻗은 T자 망치 머리로 사방을 360도 봐요!",
+      lv2: "망치 머리에 든 감각으로 모래 밑 숨은 친구까지 척척 찾아요!",
+      lv3: "초전설 해머 킹! 수백 마리가 떼 지어 행진하는 멋쟁이 대장!",
+      stats: [["시야", 100, "점"], ["레이더", 100, "점"], ["카리스마", 100, "점"]]
+    },
+    {
+      id: "whaleshark", name: "고래상어", need: 90, img: "img/whaleshark.jpg", role: "밤하늘 은하수 거인",
+      fact: "등에 반짝이는 별 같은 하얀 점이 수놓은 세상에서 가장 큰 물고기!",
+      lv2: "몸집은 버스보다 크지만 아주 작은 플랑크톤만 먹는 착한 거인!",
+      lv3: "궁극의 바다 대도감 30종 마스터! 밤하늘을 헤엄치는 전설의 끝판왕!",
+      stats: [["크기", 100, "점"], ["은하수", 100, "점"], ["전설", 100, "점"]]
     }
   ];
 
@@ -1194,7 +1299,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     }
     vs.appendChild(mk(L, R[0], cL, "왼쪽")); vs.appendChild(mk(R, L[0], cR, "오른쪽")); stage.appendChild(vs); stage.appendChild(fb);
   }
-  function renderSeaBook() { renderBook("sea", SEA_CARDS, "진주", "모은 바다 친구", 65); }
+  function renderSeaBook() { renderBook("sea", SEA_CARDS, "진주", "모은 바다 친구", 90); }
 
   /* ===== BOT MODE ===== */
   function renderBotTab(tab) {
