@@ -154,6 +154,7 @@ body.mode-home { background: linear-gradient(160deg, #083d54 0%, #12283d 52%, #1
 
 /* TABS */
 .mode-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; min-width: 0; }
+.mode-tabs.cols-3 { grid-template-columns: repeat(3, 1fr); }
 .mode-tab {
   position: relative; appearance: none; border: 1.5px solid rgba(255,255,255,0.18);
   background: rgba(255,255,255,0.09); color: rgba(248,251,255,0.88);
@@ -487,6 +488,91 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
 .hp-pip.on-boss { background: linear-gradient(90deg, #ff4d6d, #ff8fa3); border-color: #ffd6de; }
 .hp-pip.on-hero { background: linear-gradient(90deg, #49d9c2, #b2f7ef); border-color: #e3fffb; }
 .vs-bolt { font-family: "Jua", "Pretendard", sans-serif; font-size: 20px; color: #ffe28a; text-shadow: 0 0 12px rgba(255,216,89,0.7); }
+/* ===== v15: SEA BOSS RPG BATTLE + TROPHIES + TITLES ===== */
+.bb-status-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+.bb-pills { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; min-width: 0; }
+.bb-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #e9f8ff; white-space: nowrap; }
+.bb-pill.streak { background: linear-gradient(90deg, #ff7b00, #ff4d6d); border-color: #ffd8a8; color: #fff; }
+.bb-pill.buff { background: linear-gradient(90deg, #0d9488, #0284c7); border-color: #99f6e4; color: #fff; }
+.bb-trophy-btn { padding: 4px 10px; border-radius: 999px; border: 1.5px solid #ffd859; background: linear-gradient(135deg, rgba(255,200,55,0.26), rgba(255,140,0,0.26)); color: #fff3bf; font-family: "Jua", "Pretendard", sans-serif; font-size: 12px; cursor: pointer; white-space: nowrap; min-height: 30px; }
+.bb-trophy-btn:active { transform: scale(0.95); }
+.boss-arena.compact { padding: 8px 9px; gap: 6px; }
+.boss-arena.compact .fighter-ava { width: 52px; height: 52px; border-radius: 14px; }
+.boss-arena.compact .fighter { gap: 3px; }
+.boss-arena.compact .fighter-name { font-size: 12px; line-height: 1.15; }
+.boss-arena.warn { border-color: #ff9f1c; background: linear-gradient(135deg, rgba(70,30,10,0.78), rgba(110,18,40,0.84)); box-shadow: 0 0 22px rgba(255,140,0,0.45), inset 0 0 18px rgba(255,77,109,0.24); }
+.boss-arena.shake { animation: arenaShake 0.42s ease; }
+@keyframes arenaShake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+.fighter-ava.guard { border-color: #72efdd !important; box-shadow: 0 0 24px rgba(114,239,221,0.95), 0 0 0 4px rgba(114,239,221,0.35) !important; }
+.bb-hero-title { font-size: 10px; font-weight: 800; color: #ffe066; background: rgba(255,216,89,0.16); border: 1px solid rgba(255,216,89,0.42); padding: 1.5px 6px; border-radius: 999px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-weak-pill { font-size: 10px; font-weight: 800; color: #fff; background: rgba(255,77,109,0.38); border: 1px solid rgba(255,143,163,0.7); padding: 1.5px 6px; border-radius: 999px; white-space: nowrap; }
+.bb-hp-bar { width: 100%; max-width: 118px; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); overflow: hidden; }
+.bb-hp-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+.bb-hp-fill.boss { background: linear-gradient(90deg, #ff4d6d, #ff9f43); }
+.bb-hp-fill.hero { background: linear-gradient(90deg, #20c997, #72efdd); }
+.bb-hp-num { font-size: 10px; font-weight: 800; color: rgba(255,255,255,0.88); }
+.bb-dmg-pop { position: relative; text-align: center; font-family: "Jua", "Pretendard", sans-serif; font-size: 13.5px; color: #ffe066; text-shadow: 0 2px 8px rgba(0,0,0,0.6); min-height: 18px; margin: 3px 0 0; }
+.bb-gauge-wrap { display: flex; align-items: center; gap: 7px; margin: 5px 0; padding: 5px 9px; border-radius: 13px; background: rgba(0,0,0,0.26); border: 1px solid rgba(255,255,255,0.16); }
+.bb-sp-label { font-family: "Jua", "Pretendard", sans-serif; font-size: 12px; color: #ffe28a; white-space: nowrap; }
+.bb-sp-pips { display: flex; gap: 4px; flex: 1; min-width: 0; }
+.bb-sp-pip { flex: 1; height: 9px; border-radius: 999px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); transition: all 0.25s ease; }
+.bb-sp-pip.on { background: linear-gradient(90deg, #ffd43b, #ff922b); border-color: #fff3bf; box-shadow: 0 0 10px rgba(255,212,59,0.75); }
+.bb-combo-badge { font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.12); color: #d0ebff; white-space: nowrap; }
+.bb-combo-badge.hot { background: linear-gradient(90deg, #ff6b6b, #ffd43b); color: #241000; }
+.bb-warn-banner { margin: 4px 0; padding: 5px 8px; border-radius: 11px; background: linear-gradient(90deg, rgba(255,107,0,0.34), rgba(255,56,96,0.36)); border: 1.5px solid #ffd43b; color: #fff3bf; font-size: 11.5px; font-weight: 800; text-align: center; animation: slowPulse 1.3s ease-in-out infinite; line-height: 1.25; }
+.bb-timer-wrap { margin: 4px 0 5px; }
+.bb-timer-head { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 800; color: #ffe066; margin-bottom: 2px; }
+.bb-timer-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; }
+.bb-timer-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #51cf66, #ffd43b, #ff6b6b); transition: width 0.1s linear; }
+.bb-eq-compact { padding: 6px 10px !important; margin: 2px 0 !important; min-height: 0 !important; height: auto !important; font-size: 26px !important; line-height: 1.2 !important; }
+.bb-fb-compact { padding: 5px 8px !important; min-height: 0 !important; font-size: 11.5px !important; margin: 0 !important; }
+.bb-ph-compact { margin: 2px 0 !important; gap: 7px !important; }
+.bb-ph-compact .guide-ava { width: 34px !important; height: 34px !important; }
+.bb-ph-compact .prompt-title { font-size: 13.5px !important; line-height: 1.15 !important; }
+.bb-ph-compact .prompt-sub { font-size: 10.5px !important; line-height: 1.15 !important; }
+.bb-clock-compact { margin: 2px auto !important; }
+.bb-clock-compact .clock-svg { width: 104px !important; height: 104px !important; }
+.bb-ans-grid { gap: 7px !important; margin-top: 2px !important; grid-template-columns: repeat(2, 1fr) !important; }
+.bb-ans-grid .choice-btn { min-height: 46px !important; padding: 6px 6px !important; font-size: 21px !important; }
+.bb-skill-title { font-family: "Jua", "Pretendard", sans-serif; font-size: 14px; color: #d0f4ff; text-align: center; margin: 6px 0 8px; }
+.bb-skill-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; min-width: 0; }
+.bb-skill-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 11px 5px; min-height: 88px; border-radius: 16px; border: 2px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.1); color: #fff; cursor: pointer; text-align: center; min-width: 0; transition: transform 0.12s ease, box-shadow 0.2s ease; }
+.bb-skill-btn:active { transform: scale(0.95); }
+.bb-skill-btn.s-normal { background: linear-gradient(180deg, rgba(24,140,190,0.5), rgba(10,60,96,0.72)); border-color: #74c0fc; }
+.bb-skill-btn.s-low { background: linear-gradient(180deg, rgba(18,160,150,0.55), rgba(8,70,74,0.78)); border-color: #63e6be; }
+.bb-skill-btn.s-high { background: linear-gradient(180deg, rgba(140,70,220,0.56), rgba(58,20,110,0.8)); border-color: #d0bfff; }
+.bb-skill-btn.is-weak { border-color: #ffd43b; box-shadow: 0 0 14px rgba(255,212,59,0.52); }
+.bb-skill-emoji { font-size: 22px; line-height: 1.1; }
+.bb-skill-name { font-family: "Jua", "Pretendard", sans-serif; font-size: 13px; white-space: nowrap; }
+.bb-skill-sub { font-size: 10.5px; color: rgba(255,255,255,0.88); line-height: 1.25; }
+.bb-skill-dmg { font-size: 11px; font-weight: 900; color: #ffe066; background: rgba(0,0,0,0.28); padding: 2px 6px; border-radius: 999px; white-space: nowrap; }
+@keyframes ultGlow { 0%,100% { box-shadow: 0 0 14px rgba(255,190,11,0.58); } 50% { box-shadow: 0 0 28px rgba(255,214,64,0.95), 0 0 0 4px rgba(255,214,64,0.28); } }
+.bb-ult-btn { width: 100%; margin-top: 8px; min-height: 50px; border-radius: 16px; border: 2px solid #fff3bf; background: linear-gradient(90deg, #ff5e7e, #ff922b, #ffd43b); color: #241000; font-family: "Jua", "Pretendard", sans-serif; font-size: 16px; cursor: pointer; animation: ultGlow 1.15s ease-in-out infinite; }
+.bb-ult-btn:active { transform: scale(0.96); }
+.bb-back-skill { background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); color: #e7f5ff; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; min-height: 28px; }
+.bb-win-chest { margin: 10px auto 6px; width: 100%; max-width: 260px; padding: 14px 12px; border-radius: 18px; border: 2px solid #ffd43b; background: linear-gradient(135deg, rgba(255,190,11,0.22), rgba(255,107,107,0.2)); text-align: center; cursor: pointer; }
+.bb-win-chest.opened { border-color: #72efdd; background: rgba(32,201,151,0.2); cursor: default; }
+.bb-win-chest .c-ico { font-size: 46px; display: inline-block; animation: chestWobble 1.2s ease-in-out infinite; }
+.bb-win-chest.opened .c-ico { animation: none; }
+.bb-win-chest strong { display: block; font-family: "Jua", "Pretendard", sans-serif; font-size: 15.5px; color: #fff3bf; margin-top: 4px; }
+.bb-win-chest small { display: block; font-size: 12px; color: rgba(255,255,255,0.88); margin-top: 3px; }
+.bb-trophy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 12px; }
+.bb-trophy-card { padding: 10px 8px; border-radius: 16px; border: 1.5px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.26); display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; min-width: 0; }
+.bb-trophy-card.tier-bronze { border-color: #cd9b6e; }
+.bb-trophy-card.tier-silver { border-color: #adb5bd; }
+.bb-trophy-card.tier-gold { border-color: #ffd43b; box-shadow: 0 0 14px rgba(255,212,59,0.28); }
+.bb-trophy-card.tier-legend { border-color: #72efdd; box-shadow: 0 0 18px rgba(114,239,221,0.38); }
+.bb-trophy-card img { width: 52px; height: 52px; border-radius: 13px; object-fit: cover; border: 2px solid rgba(255,255,255,0.35); }
+.bb-trophy-card strong { font-family: "Jua", "Pretendard", sans-serif; font-size: 12.5px; color: #fff; }
+.bb-trophy-card small { font-size: 11px; color: #d0f4ff; }
+.bb-title-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
+.bb-title-chip { padding: 9px 7px; border-radius: 13px; border: 1.5px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.07); color: #fff; cursor: pointer; text-align: left; min-height: 44px; min-width: 0; }
+.bb-title-chip.locked { opacity: 0.52; cursor: default; }
+.bb-title-chip.equipped { border-color: #ffd43b; background: linear-gradient(135deg, rgba(255,212,59,0.28), rgba(255,146,43,0.22)); }
+.bb-title-chip strong { display: block; font-size: 12px; color: #ffe066; }
+.bb-title-chip small { display: block; font-size: 10.5px; color: rgba(255,255,255,0.82); margin-top: 2px; }
+.bb-sec-head { font-family: "Jua", "Pretendard", sans-serif; font-size: 14.5px; color: #ffe28a; margin: 10px 0 4px; }
+.bb-book-trophy { cursor: pointer; border-color: #ffd43b !important; color: #fff3bf !important; background: rgba(255,212,59,0.18) !important; }
 
 /* Number Bond (Split/Make 5 & 10) */
 .bond-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0; }
@@ -885,9 +971,8 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
       </div>
     </div>
 
-    <div class="mode-tabs" role="tablist">
-      <button class="mode-tab sea-tab active" data-sea-tab="ten" type="button">채우기</button>
-      <button class="mode-tab sea-tab" data-sea-tab="story" type="button">혼합·시계</button>
+    <div class="mode-tabs cols-3" role="tablist">
+      <button class="mode-tab sea-tab active" data-sea-tab="story" type="button">혼합·시계</button>
       <button class="mode-tab sea-tab" data-sea-tab="cmp" type="button">크기 대결</button>
       <button class="mode-tab sea-tab" data-sea-tab="book" type="button">바다 도감<span class="tab-dot" id="sea-up-dot"></span></button>
     </div>
@@ -1307,6 +1392,7 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
   var LOCK_SVG = '<svg class="ico" style="width:24px;height:24px" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
 
   /* ---- Storage ---- */
+  function lsGet(k, d) { try { var r = localStorage.getItem(k); return r === null ? (d === undefined ? "" : d) : r; } catch (e) { return d === undefined ? "" : d; } }
   function lsGetInt(k, d) { try { var r = localStorage.getItem(k); if (r === null) return d || 0; var v = parseInt(r, 10); return isNaN(v) ? (d || 0) : Math.max(0, v); } catch (e) { return d || 0; } }
   function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
   function lsGetBool(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v === "1"; } catch (e) { return d; } }
@@ -1757,8 +1843,12 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
     return { el: head, ava: ava };
   }
 
-  var currentMode = "home", seaTab = "ten", botTab = "count", activeTimer = null;
-  function clearNext() { if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; } stopVoice(); }
+  var currentMode = "home", seaTab = "story", botTab = "count", activeTimer = null, bossTimer = null;
+  function clearNext() {
+    if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
+    if (bossTimer) { clearInterval(bossTimer); bossTimer = null; }
+    stopVoice();
+  }
 
   function updateScoreUI(mode, bump) {
     var s = getScore("sea"), b = getScore("bot");
@@ -2015,6 +2105,16 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
       lsSet("bm_" + mode + "_spent", 0);
       lsSet("bm_" + mode + "_solved", 0);
       streaks[mode] = 0;
+      if (mode === "sea") {
+        lsSet("bm_sea_boss_wins", 0);
+        lsSet("bm_sea_boss_streak", 0);
+        lsSet("bm_sea_boss_best_streak", 0);
+        lsSet("bm_sea_boss_weak_hits", 0);
+        lsSet("bm_sea_boss_guards", 0);
+        lsSet("bm_sea_boss_title", "rookie");
+        lsSet("bm_sea_boss_buff", 0);
+        BOSS_POOL.forEach(function (bx) { lsSet("bm_sea_boss_w_" + bx.id, 0); });
+      }
       list.forEach(function (c) {
         lsSet("bm_" + mode + "_unlock_" + c.id, "0");
         lsSet("bm_" + mode + "_lv_" + c.id, "1");
@@ -2061,8 +2161,7 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
     var bb = document.getElementById("sea-boss-btn"); if (bb) bb.classList.toggle("active-mode", tab === "boss");
     var sb = document.getElementById("sea-shop-btn"); if (sb) sb.classList.toggle("active-mode", tab === "shop");
     syncDiffUI("sea");
-    if (tab === "ten") renderSeaTen();
-    else if (tab === "story") renderSeaStory();
+    if (tab === "story") renderSeaStory();
     else if (tab === "cmp") renderSeaCompare();
     else if (tab === "gugu") renderSeaGugu();
     else if (tab === "boss") startSeaBoss();
@@ -2091,39 +2190,132 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
       + '</svg>';
   }
 
-  /* ---- Sea Boss Battle (uses kid's evolved Lv.3 buddy!) ---- */
+  /* ---- Sea Boss Battle v15 (Skills, Combo Ult, Speed Guard, Weaknesses, Infinite Rank, Trophies, Titles & Win Chest!) ---- */
   function pickBestSeaHero() {
     var pc = getPartnerCard("sea");
     return pc || SEA_CARDS[0];
   }
   var bossState = null;
   var BOSS_POOL = [
-    { name: "심해 암모나이트 대왕", img: "img/ammonite_evo.jpg" },
-    { name: "번개 귀상어 제왕", img: "img/hammerhead_evo.jpg" },
-    { name: "은하수 고래상어 보스", img: "img/whaleshark_evo.jpg" },
-    { name: "심연 초롱아귀 대장", img: "img/angler_evo.jpg" }
+    { id: "ammonite", name: "심해 암모나이트", img: "img/ammonite_evo.jpg", weak: "gugu_high", weakLabel: "⚡6~9단 약점" },
+    { id: "hammerhead", name: "번개 귀상어 제왕", img: "img/hammerhead_evo.jpg", weak: "gugu_low", weakLabel: "🌊2~5단 약점" },
+    { id: "whaleshark", name: "은하수 고래상어", img: "img/whaleshark_evo.jpg", weak: "normal", weakLabel: "🫧덧·뺄·시계 약점" },
+    { id: "angler", name: "심연 초롱아귀", img: "img/angler_evo.jpg", weak: "gugu_high", weakLabel: "⚡6~9단 약점" }
   ];
+  var BOSS_SKILLS = [
+    { id: "normal", emoji: "🫧", name: "물대포", sub: "덧·뺄셈·시계", dmg: 1, cls: "s-normal" },
+    { id: "gugu_low", emoji: "🌊", name: "파도 베기", sub: "구구단 2~5단", dmg: 2, cls: "s-low" },
+    { id: "gugu_high", emoji: "⚡", name: "심해 번개", sub: "구구단 6~9단", dmg: 3, cls: "s-high" }
+  ];
+  function getBossWinsTotal() { return lsGetInt("bm_sea_boss_wins", 0); }
+  function getBossWinsOf(id) { return lsGetInt("bm_sea_boss_w_" + id, 0); }
+  function getBossStreak() { return lsGetInt("bm_sea_boss_streak", 0); }
+  function getBossBestStreak() { return lsGetInt("bm_sea_boss_best_streak", 0); }
+  function getBossWeakHits() { return lsGetInt("bm_sea_boss_weak_hits", 0); }
+  function getBossGuards() { return lsGetInt("bm_sea_boss_guards", 0); }
+  function getSeaMaxLvCount() {
+    return SEA_CARDS.filter(function (c) { return isUnlocked("sea", c.id) && getLv("sea", c.id) >= MAX_LV; }).length;
+  }
+  var BOSS_TITLES = [
+    { id: "rookie", name: "새싹 도전자", cond: "기본 칭호", ok: function () { return true; } },
+    { id: "first", name: "첫 승의 용사", cond: "보스 1승", ok: function () { return getBossWinsTotal() >= 1; } },
+    { id: "gugu", name: "구구단 마스터", cond: "약점 적중 5회", ok: function () { return getBossWeakHits() >= 5; } },
+    { id: "guard", name: "스피드 가디언", cond: "퍼펙트 가드 3회", ok: function () { return getBossGuards() >= 3; } },
+    { id: "streak", name: "연승의 제왕", cond: "3연승 달성", ok: function () { return getBossBestStreak() >= 3; } },
+    { id: "inf", name: "무한 심해 정복자", cond: "보스 통산 10승", ok: function () { return getBossWinsTotal() >= 10; } },
+    { id: "myth10", name: "신화 도감 수집가", cond: "Lv.10 친구 10마리", ok: function () { return getSeaMaxLvCount() >= 10; } },
+    { id: "myth40", name: "400★ 전설", cond: "40마리 전원 Lv.10!", ok: function () { return getSeaMaxLvCount() >= SEA_CARDS.length; } }
+  ];
+  function getEquippedTitle() {
+    var saved = lsGet("bm_sea_boss_title", "");
+    var found = BOSS_TITLES.filter(function (t) { return t.id === saved && t.ok(); })[0];
+    if (found) return found;
+    if (getSeaMaxLvCount() >= SEA_CARDS.length) return BOSS_TITLES[7];
+    return BOSS_TITLES[0];
+  }
+  function getBossTrophyTier(wins) {
+    if (wins >= 15) return { cls: "tier-legend", label: "💎 전설 (" + wins + "승)" };
+    if (wins >= 7) return { cls: "tier-gold", label: "🥇 금 (" + wins + "승)" };
+    if (wins >= 3) return { cls: "tier-silver", label: "🥈 은 (" + wins + "승)" };
+    if (wins >= 1) return { cls: "tier-bronze", label: "🥉 동 (" + wins + "승)" };
+    return { cls: "", label: "미격파 (0승)" };
+  }
+  function bossWarnSecForDiff(diff) { return diff === 3 ? 10 : 12; }
+
   function startSeaBoss() {
+    clearNext();
     var hero = pickBestSeaHero();
     var hLv = isUnlocked("sea", hero.id) ? getLv("sea", hero.id) : 1;
     var hSrc = cardImg("sea", hero, hLv);
     var candidates = BOSS_POOL.filter(function (x) { return x.img !== hSrc; });
     var boss = pick(candidates.length ? candidates : BOSS_POOL);
-    var wins = lsGetInt("bm_sea_boss_wins", 0);
-    var stageLv = Math.min(10, Math.floor(wins / 2) + 1);
+    var wins = getBossWinsTotal();
+    var stageLv = Math.floor(wins / 2) + 1; // 무한 스테이지!
     var shieldGear = getGear("sea", "shield");
+    var hasBuff = lsGetInt("bm_sea_boss_buff", 0) > 0;
+    if (hasBuff) lsSet("bm_sea_boss_buff", 0);
+    var streak = getBossStreak();
+    var bossHp = 7 + Math.floor(stageLv * 1.4);
     bossState = {
       hero: hero, heroLv: hLv, boss: boss, stageLv: stageLv,
-      bossHp: 4 + stageLv, bossMax: 4 + stageLv,
-      heroHp: 3 + shieldGear, heroMax: 3 + shieldGear,
-      reward: 5 + stageLv * 2 + (hLv >= 5 ? 2 : 0)
+      bossHp: bossHp, bossMax: bossHp,
+      heroHp: 3 + shieldGear + (hasBuff ? 1 : 0),
+      heroMax: 3 + shieldGear + (hasBuff ? 1 : 0),
+      reward: 10 + stageLv * 3 + Math.min(20, streak * 2) + (hLv >= 5 ? 2 : 0),
+      turn: 0, combo: 0, sp: hasBuff ? 1 : 0,
+      enraged: false, warn: false, usedBuff: hasBuff,
+      phase: "skill", curSkill: null, curItem: null, qStartTs: 0,
+      lastMsg: hasBuff ? "✨ 황금 기운 발동! 시작 방패 +1 · 필살기 1칸 충전!" : "",
+      winChestOpened: false, prevWins: wins
     };
     playVoice("v_boss"); sfxTransform();
-    renderSeaBossRound();
+    renderSeaBossView();
   }
-  function makeBossQuestion(diff) {
+
+  function makeBossGuguItem(danList, diff, labelTitle) {
+    var dan = pick(danList);
+    var b = randInt(2, 9);
+    var prod = dan * b;
+    var type = diff === 1 ? "prod" : (diff === 2 ? (Math.random() < 0.7 ? "prod" : "missB") : pick(["prod", "missB", "missA"]));
+    var eq, ans, hint;
+    if (type === "prod") {
+      eq = dan + " × " + b + " = ?"; ans = prod;
+      hint = dan + "씩 " + b + "번 뛰어 세기!";
+    } else if (type === "missB") {
+      eq = dan + " × ? = " + prod; ans = b;
+      hint = dan + "단에서 " + prod + "이 되는 수!";
+    } else {
+      eq = "? × " + b + " = " + prod; ans = dan;
+      hint = "어떤 수 × " + b + " = " + prod + "?";
+    }
+    var raw = [ans];
+    var deltas = [dan, -dan, b, -b, 1, -1, 2, -2, 3, -3, 10, -10];
+    var guard = 0;
+    while (raw.length < 4 && guard < 80) {
+      guard++;
+      var cand = type === "prod" ? ans + pick(deltas) : randInt(2, 9);
+      if (cand >= 1 && cand <= 81 && raw.indexOf(cand) === -1) raw.push(cand);
+    }
+    while (raw.length < 4) {
+      var fb = type === "prod" ? randInt(4, 81) : randInt(1, 9);
+      if (raw.indexOf(fb) === -1) raw.push(fb);
+    }
+    raw.sort(function (x, y) { return x - y; });
+    return { q: labelTitle, hint: hint, kind: "eq", eq: eq, ans: String(ans), opts: raw.map(String) };
+  }
+
+  function makeBossSkillQuestion(skillId, diff) {
+    if (skillId === "gugu_low") {
+      return makeBossGuguItem([2, 3, 4, 5], diff, "🌊 파도 베기! 구구단을 맞혀요!");
+    }
+    if (skillId === "gugu_high") {
+      return makeBossGuguItem([6, 7, 8, 9], diff, "⚡ 심해 번개! 강한 구구단 한 방!");
+    }
+    if (skillId === "ult") {
+      return makeBossGuguItem([3, 4, 5, 6, 7, 8, 9], Math.max(2, diff), "💥 궁극 필살기! 풀면 초대형 데미지!");
+    }
     var roll = Math.random();
-    if (roll < 0.28) {
+    if (roll < 0.34) {
       var hr = randInt(1, 12), min = diff === 1 ? 0 : pick([0, 30]);
       var lbl = min === 0 ? (hr + "시") : (hr + "시 30분");
       var opts = [lbl], guard = 0;
@@ -2134,29 +2326,33 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
         if (opts.indexOf(s) === -1) opts.push(s);
       }
       opts.sort();
-      return { q: "지금 몇 시일까요?", hint: "짧은 바늘은 시, 긴 바늘은 분!", kind: "clock", hour: hr, min: min, ans: lbl, opts: opts };
-    }
-    if (roll < 0.56) {
-      var step = diff === 1 ? 2 : pick([2, 5]);
-      var groups = diff === 3 ? randInt(3, 7) : randInt(2, 5);
-      var ans = step * groups;
-      var expr = Array(groups).fill(step).join(" + ") + " = ?";
-      return { q: step + "개씩 " + groups + "묶음은?", hint: "곱셈 맛보기! " + step + " × " + groups, kind: "eq", eq: expr, ans: String(ans), opts: makeChoices(ans, 2, 40, 4).map(String) };
+      return { q: "🫧 물대포! 지금 몇 시일까요?", hint: "짧은 바늘은 시, 긴 바늘은 분!", kind: "clock", hour: hr, min: min, ans: lbl, opts: opts };
     }
     var a = randInt(diff === 1 ? 3 : 8, diff === 3 ? 29 : 19);
     var b = randInt(diff === 1 ? 2 : 5, diff === 3 ? 19 : 12);
     if (Math.random() < 0.5) {
-      return { q: "공격! 계산해서 한 방!", hint: "정답을 맞추면 보스에게 큰 데미지!", kind: "eq", eq: a + " + " + b + " = ?", ans: String(a + b), opts: makeChoices(a + b, 1, 60, 4).map(String) };
+      return { q: "🫧 물대포! 덧셈 공격!", hint: "정답을 맞혀 빠르게 공격!", kind: "eq", eq: a + " + " + b + " = ?", ans: String(a + b), opts: makeChoices(a + b, 1, 60, 4).map(String) };
     }
     var big = a + b;
-    return { q: "방패 깨기! 빼기 공격!", hint: "정확하게 빼 보자!", kind: "eq", eq: big + " − " + b + " = ?", ans: String(a), opts: makeChoices(a, 1, 40, 4).map(String) };
+    return { q: "🫧 물대포! 빼기 공격!", hint: "정확하게 빼 보자!", kind: "eq", eq: big + " − " + b + " = ?", ans: String(a), opts: makeChoices(a, 1, 40, 4).map(String) };
   }
-  function renderSeaBossRound() {
-    var stage = document.getElementById("sea-stage"); stage.innerHTML = "";
-    if (!bossState) { startSeaBoss(); return; }
-    var bs = bossState, locked = false;
-    var arena = el("div", "boss-arena");
-    function mkF(name, cardOrSrc, lv, hp, maxHp, isBoss) {
+
+  function buildBossArena(bs, stage) {
+    var streak = getBossStreak();
+    var sr = el("div", "bb-status-row");
+    var pl = el("div", "bb-pills");
+    pl.appendChild(el("span", "bb-pill", "★" + bs.stageLv + (bs.stageLv >= 10 ? " 무한 랭크" : " 스테이지")));
+    if (streak > 0) pl.appendChild(el("span", "bb-pill streak", "🔥 " + streak + "연승"));
+    if (bs.usedBuff) pl.appendChild(el("span", "bb-pill buff", "✨ 황금 기운 ON"));
+    sr.appendChild(pl);
+    var tBtn = el("button", "bb-trophy-btn", "🏆 트로피·칭호");
+    tBtn.type = "button";
+    tBtn.onclick = function () { sfxBubblePop(3); renderSeaBossTrophies(); };
+    sr.appendChild(tBtn);
+    stage.appendChild(sr);
+
+    var arena = el("div", "boss-arena" + (bs.phase === "answer" ? " compact" : "") + (bs.warn ? " warn" : ""));
+    function mkF(name, subTag, subCls, cardOrSrc, lv, hp, maxHp, isBoss) {
       var f = el("div", "fighter");
       var ava = el("div", "fighter-ava" + (isBoss ? " boss-ava" : ""));
       if (typeof cardOrSrc === "string") {
@@ -2164,83 +2360,374 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
       } else {
         ava.appendChild(makeCardVisual(cardOrSrc, lv));
       }
-      var row = el("div", "hp-row");
-      for (var i = 0; i < maxHp; i++) row.appendChild(el("div", "hp-pip" + (i < hp ? (isBoss ? " on-boss" : " on-hero") : "")));
-      f.appendChild(ava); f.appendChild(el("div", "fighter-name", name)); f.appendChild(row);
+      if (maxHp <= 8) {
+        var row = el("div", "hp-row");
+        for (var i = 0; i < maxHp; i++) row.appendChild(el("div", "hp-pip" + (i < hp ? (isBoss ? " on-boss" : " on-hero") : "")));
+        f.appendChild(ava); f.appendChild(el("div", "fighter-name", name));
+        if (subTag) f.appendChild(el("span", subCls, subTag));
+        f.appendChild(row);
+      } else {
+        var bar = el("div", "bb-hp-bar"), fill = el("div", "bb-hp-fill " + (isBoss ? "boss" : "hero"));
+        fill.style.width = Math.max(0, Math.min(100, (hp / maxHp) * 100)) + "%";
+        bar.appendChild(fill);
+        f.appendChild(ava); f.appendChild(el("div", "fighter-name", name));
+        if (subTag) f.appendChild(el("span", subCls, subTag));
+        f.appendChild(bar);
+      }
+      f.appendChild(el("div", "bb-hp-num", (isBoss ? "체력 " : "방패 ") + hp + "/" + maxHp));
       return { el: f, ava: ava };
     }
-    var hF = mkF("내 " + bs.hero.name + " Lv." + bs.heroLv, bs.hero, bs.heroLv, bs.heroHp, bs.heroMax, false);
+    var eqTitle = getEquippedTitle();
+    var hF = mkF("내 " + bs.hero.name + " Lv." + bs.heroLv, "👑 " + eqTitle.name, "bb-hero-title", bs.hero, bs.heroLv, bs.heroHp, bs.heroMax, false);
     if (bs.heroLv >= 10) hF.ava.classList.add("t-myth");
     else if (bs.heroLv >= 6) hF.ava.classList.add("t-high");
-    var bF = mkF("★" + bs.stageLv + " " + bs.boss.name, bs.boss.img, 3, bs.bossHp, bs.bossMax, true);
+    var bF = mkF("★" + bs.stageLv + " " + bs.boss.name, bs.boss.weakLabel, "bb-weak-pill", bs.boss.img, 3, bs.bossHp, bs.bossMax, true);
     arena.appendChild(hF.el); arena.appendChild(el("div", "vs-bolt", "VS")); arena.appendChild(bF.el);
     stage.appendChild(arena);
 
-    var item = makeBossQuestion(getDiff("sea"));
+    var gw = el("div", "bb-gauge-wrap");
+    gw.appendChild(el("span", "bb-sp-label", bs.sp >= 3 ? "💥 필살기 FULL!" : "⚡ 필살기"));
+    var pips = el("div", "bb-sp-pips");
+    for (var p = 0; p < 3; p++) pips.appendChild(el("div", "bb-sp-pip" + (p < bs.sp ? " on" : "")));
+    gw.appendChild(pips);
+    gw.appendChild(el("span", "bb-combo-badge" + (bs.combo >= 2 ? " hot" : ""), bs.combo > 0 ? ("🔥 " + bs.combo + "콤보") : "0콤보"));
+    stage.appendChild(gw);
+
+    return { arena: arena, hF: hF, bF: bF };
+  }
+
+  function finishBossVictory(bs) {
+    clearNext();
+    var wins = getBossWinsTotal() + 1;
+    lsSet("bm_sea_boss_wins", wins);
+    lsSet("bm_sea_boss_w_" + bs.boss.id, getBossWinsOf(bs.boss.id) + 1);
+    var streak = getBossStreak() + 1;
+    lsSet("bm_sea_boss_streak", streak);
+    var best = getBossBestStreak();
+    if (streak > best) lsSet("bm_sea_boss_best_streak", streak);
+    var unlocked = grantExtraScore("sea", bs.reward);
+    playVoice("v_win"); sfxUpgrade(3); burstConfetti(true, true);
+    if (unlocked) openCardModal("sea", unlocked, true);
+    renderSeaBossWin(bs, wins, streak);
+  }
+
+  function renderSeaBossView() {
+    clearNext();
+    var stage = document.getElementById("sea-stage"); stage.innerHTML = "";
+    if (!bossState) { startSeaBoss(); return; }
+    var bs = bossState;
+    var ui = buildBossArena(bs, stage);
+
+    if (bs.lastMsg) {
+      var dm = el("div", "bb-dmg-pop", bs.lastMsg);
+      stage.appendChild(dm);
+    }
+
+    if (bs.warn && bs.phase === "skill") {
+      var sec = bossWarnSecForDiff(getDiff("sea"));
+      stage.appendChild(el("div", "bb-warn-banner", "⚠️ 보스 강공격 예고! 스킬을 고르고 " + sec + "초 안에 풀면 퍼펙트 가드 + 반격!"));
+    }
+
+    if (bs.phase === "skill") {
+      stage.appendChild(el("div", "bb-skill-title", bs.warn ? "🛡️ 반격할 스킬을 고르세요!" : "⚔️ 이번 턴 공격 스킬을 고르세요!"));
+      var sg = el("div", "bb-skill-grid");
+      BOSS_SKILLS.forEach(function (sk) {
+        var isWeak = bs.boss.weak === sk.id;
+        var b = el("button", "bb-skill-btn " + sk.cls + (isWeak ? " is-weak" : ""));
+        b.type = "button";
+        b.appendChild(el("span", "bb-skill-emoji", sk.emoji));
+        b.appendChild(el("span", "bb-skill-name", sk.name));
+        b.appendChild(el("span", "bb-skill-sub", sk.sub));
+        b.appendChild(el("span", "bb-skill-dmg", isWeak ? ("데미지 " + sk.dmg + "+1 약점!") : ("데미지 " + sk.dmg)));
+        b.onclick = function () {
+          sfxBubblePop(2);
+          bs.curSkill = sk.id;
+          bs.curItem = makeBossSkillQuestion(sk.id, getDiff("sea"));
+          bs.phase = "answer";
+          bs.qStartTs = Date.now();
+          bs.lastMsg = "";
+          renderSeaBossView();
+        };
+        sg.appendChild(b);
+      });
+      stage.appendChild(sg);
+
+      if (bs.sp >= 3) {
+        var ub = el("button", "bb-ult-btn", "💥 궁극 필살기 발동! (데미지 4 + 방패 +1 회복)");
+        ub.type = "button";
+        ub.onclick = function () {
+          sfxTransform();
+          bs.curSkill = "ult";
+          bs.curItem = makeBossSkillQuestion("ult", getDiff("sea"));
+          bs.phase = "answer";
+          bs.qStartTs = Date.now();
+          bs.lastMsg = "";
+          renderSeaBossView();
+        };
+        stage.appendChild(ub);
+      }
+      var foot = el("div", "feedback", "승리 보상 진주 +" + bs.reward + " + 🎁 보물상자! (통산 " + getBossWinsTotal() + "승)");
+      foot.style.marginTop = "9px"; foot.style.fontSize = "12.5px";
+      stage.appendChild(foot);
+      return;
+    }
+
+    // phase === "answer"
+    var item = bs.curItem, locked = false;
+    var swordLv = getGear("sea", "sword");
+    var limitSec = bossWarnSecForDiff(getDiff("sea"));
+    var timerFill = null, timerTxt = null;
+    if (bs.warn) {
+      var tw = el("div", "bb-timer-wrap");
+      var th = el("div", "bb-timer-head");
+      th.appendChild(el("span", "", "⏱️ 스피드 가드 제한시간!"));
+      timerTxt = el("span", "", limitSec.toFixed(1) + "초");
+      th.appendChild(timerTxt);
+      var tr = el("div", "bb-timer-track");
+      timerFill = el("div", "bb-timer-fill");
+      timerFill.style.width = "100%";
+      tr.appendChild(timerFill); tw.appendChild(th); tw.appendChild(tr);
+      stage.appendChild(tw);
+    }
+
     var ph = buildPromptHead(bs.hero, item.q, item.hint);
+    ph.el.classList.add("bb-ph-compact");
+    var backBtn = el("button", "bb-back-skill", "← 스킬 바꾸기");
+    backBtn.type = "button";
+    backBtn.onclick = function () {
+      clearNext(); bs.phase = "skill"; bs.curItem = null; renderSeaBossView();
+    };
     stage.appendChild(ph.el);
 
     if (item.kind === "clock") {
-      var cw = el("div", "clock-wrap"); cw.innerHTML = makeClockSVG(item.hour, item.min); stage.appendChild(cw);
+      var cw = el("div", "clock-wrap bb-clock-compact"); cw.innerHTML = makeClockSVG(item.hour, item.min); stage.appendChild(cw);
     } else {
-      var eq = el("div", "eq-box"); eq.appendChild(el("span", "", item.eq)); stage.appendChild(eq);
+      var eq = el("div", "eq-box bb-eq-compact"); eq.appendChild(el("span", "", item.eq)); stage.appendChild(eq);
     }
 
-    var swordLv = getGear("sea", "sword");
-    var fb = el("div", "feedback", "보스 ★" + bs.stageLv + " 체력 " + bs.bossHp + "/" + bs.bossMax + " (승리 시 +" + bs.reward + "!)"); stage.appendChild(fb);
-    var grid = el("div", "choice-grid" + (item.kind === "clock" ? "" : " cols-4"));
+    var fbRow = el("div", "");
+    fbRow.style.display = "flex"; fbRow.style.alignItems = "center"; fbRow.style.justifyContent = "space-between"; fbRow.style.gap = "6px"; fbRow.style.margin = "2px 0 4px";
+    var fb = el("div", "feedback bb-fb-compact", bs.warn ? "빨리 풀면 방패 0 피해 + 반격!" : "5초 안에 풀면 스피드 크리티컬 찬스!");
+    fb.style.textAlign = "left"; fb.style.flex = "1";
+    fbRow.appendChild(fb);
+    if (!bs.warn) fbRow.appendChild(backBtn);
+    stage.appendChild(fbRow);
+
+    function handleBossHit(isTimeout, bpText) {
+      bs.combo = 0; bs.warn = false;
+      bs.heroHp = Math.max(0, bs.heroHp - 1);
+      sfxTry("sea"); ui.bF.ava.classList.add("atk"); ui.hF.ava.classList.add("hit");
+      ui.arena.classList.add("shake");
+      if (bs.heroHp <= 0) {
+        lsSet("bm_sea_boss_streak", 0);
+        fb.className = "feedback try";
+        fb.textContent = (isTimeout ? "시간 초과! " : "빗나갔다! ") + "정답: " + item.ans + (bpText || "") + " · 다시 도전!";
+        activeTimer = setTimeout(startSeaBoss, 1250);
+      } else {
+        bs.turn++;
+        bs.phase = "skill";
+        bs.lastMsg = isTimeout ? "💥 시간 초과로 보스 강공격! (방패 -1)" : ("💥 빗나감! 정답 " + item.ans + " (방패 -1)");
+        fb.className = "feedback try";
+        fb.textContent = (isTimeout ? "아쉽다! 시간 초과! " : "아쉽다! 정답: " + item.ans + " ") + "(남은 방패 " + bs.heroHp + ")" + (bpText || "");
+        activeTimer = setTimeout(renderSeaBossView, 1100);
+      }
+    }
+
+    if (bs.warn) {
+      var startMs = Date.now();
+      bossTimer = setInterval(function () {
+        if (locked) { clearInterval(bossTimer); bossTimer = null; return; }
+        var left = Math.max(0, limitSec - (Date.now() - startMs) / 1000);
+        if (timerTxt) timerTxt.textContent = left.toFixed(1) + "초";
+        if (timerFill) timerFill.style.width = ((left / limitSec) * 100) + "%";
+        if (left <= 0) {
+          locked = true; clearInterval(bossTimer); bossTimer = null;
+          handleBossHit(true, "");
+        }
+      }, 100);
+    }
+
+    var grid = el("div", "choice-grid bb-ans-grid" + (item.kind === "clock" ? "" : " cols-4"));
     item.opts.forEach(function (val) {
       var btn = el("button", "choice-btn", val); btn.type = "button";
       if (item.kind === "clock") btn.style.fontSize = "22px";
       btn.onclick = function () {
         if (locked) return; locked = true;
+        if (bossTimer) { clearInterval(bossTimer); bossTimer = null; }
         if (val === item.ans) {
-          var critChance = Math.min(0.75, (bs.heroLv >= 3 ? 0.15 : 0) + (bs.heroLv >= 5 ? 0.10 : 0) + swordLv * 0.15);
-          var dmg = (Math.random() < critChance) ? 2 : 1;
-          btn.classList.add("correct"); bs.bossHp = Math.max(0, bs.bossHp - dmg);
-          hF.ava.classList.add("atk"); bF.ava.classList.add("hit");
-          sfxLaunch(); burstConfetti(dmg > 1, true);
+          btn.classList.add("correct");
+          var elapsed = (Date.now() - bs.qStartTs) / 1000;
+          var skObj = BOSS_SKILLS.filter(function (s) { return s.id === bs.curSkill; })[0];
+          var isUlt = bs.curSkill === "ult";
+          var baseDmg = isUlt ? 4 : (skObj ? skObj.dmg : 1);
+          var isWeakHit = !isUlt && (bs.boss.weak === bs.curSkill);
+          var tags = [];
+          var dmg = baseDmg;
+          if (isUlt) {
+            bs.sp = 0;
+            if (bs.heroHp < bs.heroMax) { bs.heroHp++; tags.push("방패+1"); }
+            tags.push("💥궁극필살!");
+          }
+          if (isWeakHit) {
+            dmg += 1;
+            lsSet("bm_sea_boss_weak_hits", getBossWeakHits() + 1);
+            tags.push("🎯약점+1");
+          }
+          var wasWarn = bs.warn;
+          if (wasWarn) {
+            dmg += 1;
+            lsSet("bm_sea_boss_guards", getBossGuards() + 1);
+            ui.hF.ava.classList.add("guard");
+            tags.push("🛡️퍼펙트가드+1!");
+          }
+          var critChance = Math.min(0.7, (bs.heroLv >= 3 ? 0.12 : 0) + (bs.heroLv >= 5 ? 0.10 : 0) + swordLv * 0.12 + (elapsed <= 5 ? 0.28 : 0));
+          if (!isUlt && Math.random() < critChance) {
+            dmg += 1;
+            tags.push(elapsed <= 5 ? "⚡스피드크리+1" : "⚡크리+1");
+          }
+          bs.combo++;
+          if (!isUlt) bs.sp = Math.min(3, bs.sp + 1);
+          if (bs.combo === 3) {
+            bs.sp = 3;
+            if (bs.heroHp < bs.heroMax) bs.heroHp++;
+            tags.push("🔥3콤보 완충!");
+          }
+          bs.bossHp = Math.max(0, bs.bossHp - dmg);
+          ui.hF.ava.classList.add("atk"); ui.bF.ava.classList.add("hit");
+          if (isUlt || dmg >= 4) ui.arena.classList.add("shake");
+          sfxLaunch(); burstConfetti(dmg >= 3 || isUlt, true);
+
           if (bs.bossHp <= 0) {
-            var wins = lsGetInt("bm_sea_boss_wins", 0) + 1; lsSet("bm_sea_boss_wins", wins);
-            var unlocked = grantExtraScore("sea", bs.reward);
-            playVoice("v_win"); sfxUpgrade(3); burstConfetti(true, true);
-            fb.className = "feedback ok"; fb.textContent = "보스 승리! 진주 +" + bs.reward + "! (통산 " + wins + "승)";
-            activeTimer = setTimeout(function () {
-              if (unlocked) openCardModal("sea", unlocked, true);
-              renderSeaBossWin(bs.hero, bs.boss, wins);
-            }, 900);
+            fb.className = "feedback ok";
+            fb.textContent = "💥 -" + dmg + " 결정타! " + tags.join(" ") + " 보스 격파!!";
+            activeTimer = setTimeout(function () { finishBossVictory(bs); }, 820);
           } else {
-            fb.className = "feedback ok"; fb.textContent = (dmg > 1 ? "⚡ 크리티컬 2배! " : "히트! ") + "보스 체력 " + bs.bossHp + "!";
-            activeTimer = setTimeout(renderSeaBossRound, 780);
+            bs.turn++;
+            bs.warn = false;
+            var hitHalf = bs.bossHp <= Math.ceil(bs.bossMax / 2) && !bs.enraged;
+            if (hitHalf) { bs.enraged = true; bs.warn = true; }
+            else if (bs.turn >= 2 && bs.turn % 3 === 0) { bs.warn = true; }
+            bs.phase = "skill";
+            bs.lastMsg = "💥 -" + dmg + " 데미지! " + tags.join(" ");
+            fb.className = "feedback ok";
+            fb.textContent = bs.lastMsg + " · 보스 남은 체력 " + bs.bossHp;
+            activeTimer = setTimeout(renderSeaBossView, 820);
           }
         } else {
-          locked = true; bs.heroHp--; var bp = penalizeWrong("sea");
-          sfxTry("sea"); hF.ava.classList.add("hit"); btn.classList.add("wrong");
-          if (bs.heroHp <= 0) {
-            fb.className = "feedback try"; fb.textContent = "아쉽다!" + bp.text + " 다시 도전해 보자!";
-            activeTimer = setTimeout(startSeaBoss, 1100);
-          } else {
-            fb.className = "feedback try"; fb.textContent = "빗나갔다! 정답: " + item.ans + " (남은 방패 " + bs.heroHp + ")" + bp.text;
-            activeTimer = setTimeout(renderSeaBossRound, 1050);
-          }
+          btn.classList.add("wrong");
+          var bp = penalizeWrong("sea");
+          handleBossHit(false, bp.text);
         }
       };
       grid.appendChild(btn);
     });
     stage.appendChild(grid);
   }
-  function renderSeaBossWin(hero, boss, wins) {
+
+  function renderSeaBossWin(bs, wins, streak) {
+    clearNext();
     var stage = document.getElementById("sea-stage"); stage.innerHTML = "";
-    var box = el("div", "prog-wrap"); box.style.textAlign = "center"; box.style.padding = "22px 16px";
-    var ava = el("div", "modal-pic evo-pop"); ava.appendChild(makeCardVisual(hero, getLv("sea", hero.id)));
+    var box = el("div", "prog-wrap"); box.style.textAlign = "center"; box.style.padding = "18px 14px";
+    var ava = el("div", "modal-pic evo-pop"); ava.appendChild(makeCardVisual(bs.hero, getLv("sea", bs.hero.id)));
     box.appendChild(ava);
-    box.appendChild(el("h2", "modal-title", "보스 격파 대성공!"));
-    box.appendChild(el("p", "modal-sub", boss.name + "을(를) 멋지게 이겼어요! 진주 +" + (bossState ? bossState.reward : 8) + " 획득! (통산 " + wins + "승)"));
-    var ac = el("div", "modal-actions");
-    var again = el("button", "primary-btn", "한 판 더 도전!"); again.type = "button"; again.onclick = startSeaBoss;
-    var back = el("button", "secondary-btn", "바다 도감 보기"); back.type = "button"; back.onclick = function () { renderSeaTab("book"); };
-    ac.appendChild(again); ac.appendChild(back); box.appendChild(ac);
+    box.appendChild(el("h2", "modal-title", "🏆 보스 격파 대성공!"));
+    var subTxt = "★" + bs.stageLv + " " + bs.boss.name + " 격파!\n진주 +" + bs.reward + "개 획득! · " + wins + "승 (" + streak + "연승)";
+    var sub = el("p", "modal-sub", subTxt); sub.style.whiteSpace = "pre-line";
+    box.appendChild(sub);
+
+    var isStreakGold = (streak > 0 && streak % 3 === 0);
+    var chest = el("button", "bb-win-chest");
+    chest.type = "button";
+    var cIco = el("span", "c-ico", isStreakGold ? "👑" : "🎁");
+    var cTitle = el("strong", "", isStreakGold ? ("🔥 " + streak + "연승 황금 보물상자 열기!") : "🎁 승리 보물상자 톡 눌러 열기!");
+    var cSub = el("small", "", isStreakGold ? "대박 진주 +40~90 + 전투 기운 확률 UP!" : "진주 보너스 또는 다음 판 방패+1 황금 기운!");
+    chest.appendChild(cIco); chest.appendChild(cTitle); chest.appendChild(cSub);
+    chest.onclick = function () {
+      if (bs.winChestOpened) return;
+      bs.winChestOpened = true;
+      chest.classList.add("opened");
+      var roll = Math.random();
+      if (isStreakGold) {
+        var gp = randInt(40, 90);
+        grantExtraScore("sea", gp);
+        lsSet("bm_sea_boss_buff", 1);
+        cIco.textContent = "💎";
+        cTitle.textContent = "황금 대박! 진주 +" + gp + " + 다음 판 황금 기운!";
+        cSub.textContent = "다음 보스전 시작 방패 +1 & 필살기 1칸 충전!";
+      } else if (roll < 0.45) {
+        lsSet("bm_sea_boss_buff", 1);
+        cIco.textContent = "🛡️";
+        cTitle.textContent = "황금 기운 획득! 다음 판 더 강해져요!";
+        cSub.textContent = "시작 방패 +1 & 필살기 게이지 1칸 충전!";
+      } else {
+        var bonus = randInt(15, 45);
+        grantExtraScore("sea", bonus);
+        cIco.textContent = "💎";
+        cTitle.textContent = "보너스 진주 +" + bonus + "개 당첨!";
+        cSub.textContent = "멋진 승리 보상이에요!";
+      }
+      sfxUpgrade(3); burstConfetti(true, true);
+    };
+    box.appendChild(chest);
+
+    var ac = el("div", "modal-actions"); ac.style.marginTop = "10px";
+    var again = el("button", "primary-btn", "다음 보스 도전!"); again.type = "button"; again.onclick = startSeaBoss;
+    var trBtn = el("button", "secondary-btn", "🏆 트로피"); trBtn.type = "button"; trBtn.onclick = renderSeaBossTrophies;
+    ac.appendChild(again); ac.appendChild(trBtn); box.appendChild(ac);
     stage.appendChild(box);
+  }
+
+  function renderSeaBossTrophies() {
+    clearNext(); seaTab = "boss";
+    document.querySelectorAll("[data-sea-tab]").forEach(function (b) { b.classList.remove("active"); });
+    var gb = document.getElementById("sea-gugu-btn"); if (gb) gb.classList.remove("active-mode");
+    var sb = document.getElementById("sea-shop-btn"); if (sb) sb.classList.remove("active-mode");
+    var bb = document.getElementById("sea-boss-btn"); if (bb) bb.classList.add("active-mode");
+    var stage = document.getElementById("sea-stage"); stage.innerHTML = "";
+    var head = el("div", "bb-status-row");
+    head.appendChild(el("span", "bb-pill", "🏆 통산 " + getBossWinsTotal() + "승 · 최고 " + getBossBestStreak() + "연승"));
+    var back = el("button", "bb-trophy-btn", "⚔️ 배틀로 돌아가기");
+    back.type = "button";
+    back.onclick = function () { if (bossState) renderSeaBossView(); else startSeaBoss(); };
+    head.appendChild(back);
+    stage.appendChild(head);
+
+    stage.appendChild(el("div", "bb-sec-head", "🏅 보스별 격파 트로피"));
+    var tg = el("div", "bb-trophy-grid");
+    BOSS_POOL.forEach(function (bx) {
+      var w = getBossWinsOf(bx.id);
+      var tier = getBossTrophyTier(w);
+      var card = el("div", "bb-trophy-card " + tier.cls);
+      var im = document.createElement("img"); im.src = bx.img; im.alt = bx.name; card.appendChild(im);
+      card.appendChild(el("strong", "", bx.name));
+      card.appendChild(el("small", "", tier.label));
+      tg.appendChild(card);
+    });
+    stage.appendChild(tg);
+
+    var statsRow = el("div", "bb-pills"); statsRow.style.marginBottom = "8px";
+    statsRow.appendChild(el("span", "bb-pill", "🎯 약점 적중 " + getBossWeakHits() + "회"));
+    statsRow.appendChild(el("span", "bb-pill", "🛡️ 퍼펙트 가드 " + getBossGuards() + "회"));
+    statsRow.appendChild(el("span", "bb-pill", "⭐ Lv.10 친구 " + getSeaMaxLvCount() + "/" + SEA_CARDS.length));
+    stage.appendChild(statsRow);
+
+    stage.appendChild(el("div", "bb-sec-head", "👑 장착 칭호 선택 (탭해서 바꿔요!)"));
+    var eqId = getEquippedTitle().id;
+    var tl = el("div", "bb-title-list");
+    BOSS_TITLES.forEach(function (tt) {
+      var ok = tt.ok();
+      var b = el("button", "bb-title-chip" + (ok ? "" : " locked") + (ok && tt.id === eqId ? " equipped" : ""));
+      b.type = "button"; b.disabled = !ok;
+      b.appendChild(el("strong", "", (ok ? (tt.id === eqId ? "✅ " : "👑 ") : "🔒 ") + tt.name));
+      b.appendChild(el("small", "", tt.cond));
+      if (ok) b.onclick = function () {
+        lsSet("bm_sea_boss_title", tt.id);
+        sfxBubblePop(4);
+        renderSeaBossTrophies();
+      };
+      tl.appendChild(b);
+    });
+    stage.appendChild(tl);
   }
 
   function renderSeaTen() {
@@ -2747,7 +3234,10 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
   function renderShop(mode) {
     var stage = document.getElementById(mode + "-stage"); stage.innerHTML = "";
     var spare = getSpare(mode), unit = mode === "sea" ? "진주" : "에너지";
-    var gachaCost = mode === "sea" ? 25 : 15;
+    var gachaCost = mode === "sea" ? 60 : 15;
+    var gachaLowCards = (mode === "sea" ? SEA_CARDS : BOT_CARDS).filter(function (c) {
+      return isUnlocked(mode, c.id) && getLv(mode, c.id) < (mode === "sea" ? 6 : MAX_LV);
+    });
 
     var ws = el("div", "wallet-strip");
     var w1 = el("div", "wallet-box"); w1.appendChild(el("small", "", "쓸 수 있는 " + unit)); w1.appendChild(el("strong", "", spare + "개"));
@@ -2757,31 +3247,53 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
     var w3 = el("div", "wallet-box"); w3.appendChild(el("small", "", "보물 자석")); w3.appendChild(el("strong", "", "Lv." + getGear(mode, "magnet")));
     ws.appendChild(w1); ws.appendChild(w2); ws.appendChild(w3); stage.appendChild(ws);
 
-    // 1. Mystery Gacha
+    // 1. Mystery Gacha (v15 balanced: Sea capped to Lv.1~5 or Gear/Buff/Jackpot!)
     stage.appendChild(el("div", "shop-sec-title", "🎲 미스터리 행운 뽑기"));
     var gc = el("div", "shop-card");
     var gi = el("div", "shop-info");
-    gi.appendChild(el("strong", "", "랜덤 카드 +1레벨업권 & 보너스!"));
-    gi.appendChild(el("small", "", "모은 친구 중 1장 즉시 +1 레벨업, 또는 대박 " + unit + " 보너스!"));
+    if (mode === "sea" && gachaLowCards.length === 0) {
+      gi.appendChild(el("strong", "", "⚔️ 전투 황금 기운 & 장비 강화 뽑기!"));
+      gi.appendChild(el("small", "", "대박 진주(30~110개), 무료 장비 +1, 또는 보스전 황금 기운(방패+1·필살기1칸)!"));
+    } else if (mode === "sea") {
+      gi.appendChild(el("strong", "", "랜덤 Lv.1~5 +1업권 & 전투 보상!"));
+      gi.appendChild(el("small", "", "Lv.5 이하 친구 +1업, 황금 기운, 또는 대박 진주 보너스! (Lv.6+는 직접 업그레이드)"));
+    } else {
+      gi.appendChild(el("strong", "", "랜덤 카드 +1레벨업권 & 보너스!"));
+      gi.appendChild(el("small", "", "모은 친구 중 1장 즉시 +1 레벨업, 또는 대박 " + unit + " 보너스!"));
+    }
     var gb = el("button", "shop-buy", unit + " " + gachaCost); gb.type = "button"; gb.disabled = spare < gachaCost;
     gb.onclick = function () {
       if (getSpare(mode) < gachaCost) return;
       lsSet("bm_" + mode + "_spent", getSpent(mode) + gachaCost);
-      var list = (mode === "sea" ? SEA_CARDS : BOT_CARDS).filter(function (c) { return isUnlocked(mode, c.id) && getLv(mode, c.id) < MAX_LV; });
       var roll = Math.random();
-      if (list.length > 0 && roll < 0.65) {
-        var lucky = pick(list);
+      var gMsg = "";
+      if (gachaLowCards.length > 0 && roll < (mode === "sea" ? 0.50 : 0.65)) {
+        var lucky = pick(gachaLowCards);
         var nl = getLv(mode, lucky.id) + 1;
         lsSet("bm_" + mode + "_lv_" + lucky.id, nl);
         updateScoreUI(); sfxUpgrade(3); burstConfetti(true, mode === "sea");
         openCardModal(mode, lucky, false, true);
+      } else if (mode === "sea" && roll < 0.72) {
+        lsSet("bm_sea_boss_buff", 1);
+        updateScoreUI(); sfxUpgrade(3); burstConfetti(true, true);
+        gMsg = "🛡️ 보스전 황금 기운 당첨! 다음 판 방패 +1 & 필살기 1칸 충전!";
+      } else if (mode === "sea" && roll < 0.86) {
+        var gKey = pick(["shield", "sword", "magnet"]);
+        var gNames = { shield: "방패 강화", sword: "번개 검", magnet: "진주 자석" };
+        lsSet("bm_sea_gear_" + gKey, getGear("sea", gKey) + 1);
+        updateScoreUI(); sfxUpgrade(3); burstConfetti(true, true);
+        gMsg = "⚔️ 대박! " + gNames[gKey] + " 무료 +1 강화!";
       } else {
-        var bonus = mode === "sea" ? randInt(10, 40) : randInt(6, 22);
+        var bonus = mode === "sea" ? randInt(30, 110) : randInt(6, 22);
         grantExtraScore(mode, bonus); sfxUpgrade(2); burstConfetti(true, mode === "sea");
-        var fb = el("div", "feedback ok", "대박! 보너스 " + unit + " +" + bonus + " 당첨!");
-        stage.insertBefore(fb, stage.firstChild);
+        gMsg = "대박! 보너스 " + unit + " +" + bonus + " 당첨!";
       }
       renderShop(mode);
+      if (gMsg) {
+        var st2 = document.getElementById(mode + "-stage");
+        var fb = el("div", "feedback ok", gMsg);
+        st2.insertBefore(fb, st2.firstChild);
+      }
     };
     gc.appendChild(gi); gc.appendChild(gb); stage.appendChild(gc);
 
@@ -2998,6 +3510,12 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
     bf.appendChild(el("span", "buff-chip" + (pLvNow >= 7 ? " active" : ""), "🔥 피버 " + (pLvNow >= 7 ? "75초" : "60초")));
     bf.appendChild(el("span", "buff-chip" + (pLvNow >= 10 ? " active" : ""), pLvNow >= 10 ? "🍀 20% 2배 ON!" : "🍀 Lv.10 2배 잠금"));
     if (pCard) bf.appendChild(el("span", "buff-chip active", "⭐ 파트너: " + pCard.name + " Lv." + pLvNow));
+    if (mode === "sea") {
+      var bt = el("button", "buff-chip bb-book-trophy", "🏆 보스 " + getBossWinsTotal() + "승 · 👑 " + getEquippedTitle().name);
+      bt.type = "button";
+      bt.onclick = function () { sfxBubblePop(3); seaTab = "boss"; renderSeaBossTrophies(); };
+      bf.appendChild(bt);
+    }
     stage.appendChild(bf);
 
     var pw = el("div", "prog-wrap"), ph = el("div", "prog-head");
