@@ -509,6 +509,137 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
 }
 @keyframes chestWobble { 0%,100% { transform: rotate(-4deg) scale(1); } 50% { transform: rotate(4deg) scale(1.06); } }
 .chest-reward { font-family: "Jua", "Pretendard", sans-serif; font-size: 36px; color: #ffe28a; margin: 10px 0 4px; }
+/* ===== v8: LV.1~10 DISTINCT VISUAL TIERS + SHOP + THEMES ===== */
+.action-strip {
+  display: grid; grid-template-columns: 1.25fr 0.95fr 0.9fr; gap: 6px; min-width: 0;
+}
+.act-pill { font-size: 13px; padding: 6px 6px; gap: 4px; }
+.act-pill.shop-btn { background: linear-gradient(135deg, #2b6cb0, #805ad5); border-color: #d6bcfa; }
+
+/* Live Background Themes */
+body.theme-coral.mode-sea, body.theme-coral.mode-bot { background: linear-gradient(165deg, #7a2856 0%, #3d1845 55%, #1d0c28 100%) !important; }
+body.theme-gold.mode-sea, body.theme-gold.mode-bot { background: linear-gradient(165deg, #735008 0%, #3b2705 55%, #1a1102 100%) !important; }
+body.theme-aurora.mode-sea, body.theme-aurora.mode-bot { background: linear-gradient(165deg, #0b5d56 0%, #1a3566 52%, #1d1442 100%) !important; }
+body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-gradient(165deg, #2d1459 0%, #141748 52%, #06071c 100%) !important; }
+
+/* 10 Visually Distinct Card Tiers! */
+.coll-card.lv1 { border-color: rgba(205,155,110,0.62); background: linear-gradient(180deg, rgba(64,46,34,0.8), rgba(20,16,14,0.92)); }
+.coll-card.lv2 { border-color: #a6ecff; box-shadow: 0 0 14px rgba(120,225,255,0.38); background: linear-gradient(180deg, rgba(22,72,96,0.88), rgba(7,26,38,0.94)); }
+.coll-card.lv3 { border-color: #ffd859; box-shadow: 0 0 18px rgba(255,212,71,0.52); background: linear-gradient(180deg, rgba(84,62,12,0.9), rgba(24,18,5,0.95)); }
+.coll-card.lv4 { border-color: #34f5a8; box-shadow: 0 0 20px rgba(52,245,168,0.48), inset 0 0 12px rgba(52,245,168,0.18); background: linear-gradient(180deg, rgba(10,82,62,0.9), rgba(4,28,22,0.96)); }
+.coll-card.lv5 { border-color: #4ea8ff; box-shadow: 0 0 22px rgba(78,168,255,0.58), inset 0 0 14px rgba(78,168,255,0.22); background: linear-gradient(180deg, rgba(14,50,112,0.92), rgba(5,16,44,0.96)); }
+.coll-card.lv6 { border-color: #ff6b7a; box-shadow: 0 0 24px rgba(255,82,110,0.58), inset 0 0 14px rgba(255,107,122,0.22); background: linear-gradient(180deg, rgba(106,20,38,0.92), rgba(34,7,14,0.96)); }
+.coll-card.lv7 { border-color: #c77dff; box-shadow: 0 0 26px rgba(199,125,255,0.62), inset 0 0 16px rgba(199,125,255,0.24); background: linear-gradient(180deg, rgba(72,22,114,0.92), rgba(24,8,40,0.96)); }
+.coll-card.lv8 { border-color: #b8f2ff; box-shadow: 0 0 28px rgba(160,240,255,0.72), inset 0 0 18px rgba(255,255,255,0.22); background: linear-gradient(135deg, rgba(18,86,120,0.94), rgba(66,34,110,0.94)); }
+.coll-card.lv9 { border-color: #72efdd; box-shadow: 0 0 30px rgba(114,239,221,0.78), 0 0 18px rgba(180,100,255,0.45); background: linear-gradient(135deg, rgba(8,90,94,0.95), rgba(76,22,102,0.95), rgba(20,40,98,0.95)); }
+.coll-card.lv10 {
+  border: 2.5px solid transparent;
+  background: linear-gradient(#1a1026, #1a1026) padding-box, linear-gradient(120deg, #ff5e7e, #ffd859, #5de0c9, #69a7ff, #d07dff, #ff5e7e) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: mythicBorder 2.8s linear infinite;
+  box-shadow: 0 0 30px rgba(255,216,89,0.7), 0 0 18px rgba(120,220,255,0.55);
+}
+@keyframes mythicBorder {
+  0% { background-position: 0 0, 0% 50%; }
+  50% { background-position: 0 0, 100% 50%; }
+  100% { background-position: 0 0, 0% 50%; }
+}
+
+/* Gloss shine sweep on Lv.6+ cards */
+.coll-card.lv6 .coll-img::after,
+.coll-card.lv7 .coll-img::after,
+.coll-card.lv8 .coll-img::after,
+.coll-card.lv9 .coll-img::after,
+.coll-card.lv10 .coll-img::after,
+.modal-pic.shine-on::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.34) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: shineSweep 3.2s ease-in-out infinite;
+}
+.coll-card.lv10 .coll-img::after, .modal-pic.tier-lv10::after { animation-duration: 1.9s; background: linear-gradient(115deg, transparent 22%, rgba(255,244,180,0.48) 46%, rgba(160,245,255,0.44) 56%, transparent 78%); }
+@keyframes shineSweep { 0%, 60% { transform: translateX(-120%); } 100% { transform: translateX(140%); } }
+
+/* Corner Tier Ornament Badge (changes EVERY level 1->10!) */
+.tier-orn {
+  position: absolute; bottom: 6px; left: 6px; padding: 2px 7px; border-radius: 999px;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 11px; color: #fff;
+  background: rgba(0,0,0,0.68); border: 1px solid rgba(255,255,255,0.32);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.8);
+}
+.tier-orn.t3 { background: linear-gradient(90deg, #b57b00, #ffd859); color: #241600; border-color: #fff6c2; }
+.tier-orn.t4 { background: linear-gradient(90deg, #0b8a62, #34f5a8); color: #022619; border-color: #caffeb; }
+.tier-orn.t5 { background: linear-gradient(90deg, #1b5ec9, #5eb8ff); color: #fff; border-color: #cceaff; }
+.tier-orn.t6 { background: linear-gradient(90deg, #b81d3d, #ff6b7a); color: #fff; border-color: #ffd1d8; }
+.tier-orn.t7 { background: linear-gradient(90deg, #6b21a8, #d896ff); color: #fff; border-color: #f3dbff; }
+.tier-orn.t8 { background: linear-gradient(90deg, #0891b2, #a5f3fc); color: #082f49; border-color: #fff; }
+.tier-orn.t9 { background: linear-gradient(90deg, #0d9488, #a855f7); color: #fff; border-color: #e9d5ff; }
+.tier-orn.t10 { background: linear-gradient(90deg, #ff5e7e, #ffd859, #5de0c9, #a855f7); color: #1b0b26; border-color: #fff; font-weight: 700; }
+
+/* Frame visual evolution inside Card Modal (1->10!) */
+.modal-pic { position: relative; }
+.modal-pic.tier-lv1 { border-color: #cd9b6e; }
+.modal-pic.tier-lv2 { border-color: #9be8ff; box-shadow: 0 0 18px rgba(130,225,255,0.45); }
+.modal-pic.tier-lv3 { border-color: #ffd859; box-shadow: 0 0 24px rgba(255,212,71,0.60); }
+.modal-pic.tier-lv4 { border-color: #34f5a8; border-width: 4px; box-shadow: 0 0 26px rgba(52,245,168,0.62); }
+.modal-pic.tier-lv5 { border-color: #4ea8ff; border-width: 4px; box-shadow: 0 0 28px rgba(78,168,255,0.72), 0 0 0 5px rgba(78,168,255,0.22); }
+.modal-pic.tier-lv6 { border-color: #ff6b7a; border-width: 4px; box-shadow: 0 0 30px rgba(255,90,115,0.75), 0 0 0 6px rgba(255,140,80,0.24); }
+.modal-pic.tier-lv7 { border-color: #d08bff; border-width: 4px; box-shadow: 0 0 32px rgba(208,139,255,0.8), 0 0 0 6px rgba(255,216,89,0.28); }
+.modal-pic.tier-lv8 { border-color: #ffffff; border-width: 4.5px; box-shadow: 0 0 36px rgba(150,245,255,0.9), 0 0 0 7px rgba(120,210,255,0.32); }
+.modal-pic.tier-lv9 { border-color: #72efdd; border-width: 5px; box-shadow: 0 0 38px rgba(114,239,221,0.9), 0 0 26px rgba(190,100,255,0.75), 0 0 0 8px rgba(170,110,255,0.26); }
+.modal-pic.tier-lv10 {
+  border: 5px solid transparent;
+  background: linear-gradient(#120a1f, #120a1f) padding-box, linear-gradient(120deg, #ff5e7e, #ffd859, #5de0c9, #69a7ff, #d07dff, #ff5e7e) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: mythicBorder 2.4s linear infinite;
+  box-shadow: 0 0 42px rgba(255,216,89,0.88), 0 0 28px rgba(130,225,255,0.72), 0 0 0 8px rgba(255,216,89,0.24);
+}
+.modal-crest {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+  padding: 2px 11px; border-radius: 999px; font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 13px; white-space: nowrap; z-index: 4;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+}
+.modal-pic-wrap { position: relative; width: 176px; margin: 14px auto 10px; }
+.modal-pic-wrap .modal-pic { margin: 0; }
+
+/* Ring halo behind Lv.5+ evolved hero */
+.modal-ring {
+  position: absolute; inset: -11px; border-radius: 30px; pointer-events: none; z-index: 0;
+  border: 2px dashed rgba(255,216,89,0.65); animation: slowPulse 2.4s ease-in-out infinite;
+}
+.modal-ring.r-myth { border: 3px solid rgba(255,238,130,0.9); box-shadow: inset 0 0 18px rgba(120,235,255,0.5), 0 0 22px rgba(255,140,220,0.65); }
+@keyframes slowPulse { 0%,100% { transform: scale(1); opacity: 0.72; } 50% { transform: scale(1.045); opacity: 1; } }
+
+/* Shop UI */
+.shop-sec-title { margin: 6px 0 4px; font-family: "Jua", "Pretendard", sans-serif; font-size: 15.5px; color: #ffe28a; }
+.shop-grid { display: grid; grid-template-columns: 1fr; gap: 9px; }
+.shop-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 12px; border-radius: 16px;
+  background: rgba(0,0,0,0.32); border: 1.5px solid rgba(255,255,255,0.18);
+}
+.shop-info { min-width: 0; flex: 1; }
+.shop-info strong { display: block; font-family: "Jua", "Pretendard", sans-serif; font-size: 15.5px; color: #fff; }
+.shop-info small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.35; }
+.shop-buy {
+  appearance: none; border: none; border-radius: 12px; min-width: 82px; min-height: 42px; padding: 0 12px;
+  font-family: "Jua", "Pretendard", sans-serif; font-size: 13.5px; cursor: pointer; flex-shrink: 0;
+  background: linear-gradient(90deg, #ffd447, #ff9f1c); color: #211502;
+}
+.shop-buy.equipped { background: #2bd49f; color: #05261c; }
+.shop-buy.owned-t { background: rgba(255,255,255,0.18); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); }
+.shop-buy:disabled { opacity: 0.42; cursor: not-allowed; }
+.theme-sw { width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0; border: 2px solid rgba(255,255,255,0.5); }
+.lv-badge.lv4 { background: #0f9b6e; border-color: #9effdc; color: #fff; }
+.lv-badge.lv5 { background: #1d64d4; border-color: #b5ddff; color: #fff; }
+.lv-badge.lv6 { background: #c41f42; border-color: #ffc2cf; color: #fff; }
+.lv-badge.lv7 { background: #7e22ce; border-color: #efd1ff; color: #fff; }
+.lv-badge.lv8 { background: #0891b2; border-color: #cffafe; color: #fff; }
+.lv-badge.lv9 { background: linear-gradient(90deg, #0d9488, #9333ea); border-color: #e9d5ff; color: #fff; }
+.lv-badge.lv10 { background: linear-gradient(90deg, #ff5e7e, #ffd859, #5de0c9); border-color: #fff; color: #1d0c24; }
+.fighter-ava.t-myth { border-color: #ffd859; box-shadow: 0 0 22px rgba(255,216,89,0.85), 0 0 14px rgba(140,225,255,0.65); }
+.fighter-ava.t-high { border-color: #c77dff; box-shadow: 0 0 18px rgba(199,125,255,0.7); }
 </style>
 </head>
 <body class="mode-home">
@@ -525,7 +656,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
 
     <div class="home-hero">
       <h1 class="home-title display">형제 숫자 놀이터</h1>
-      <p class="home-sub">바다 30종 · 로봇 6대 전원 Lv.3 진화 · 보스전 · 피버 타임!</p>
+      <p class="home-sub">바다 30종 · 로봇 6대 전원 Lv.10 신화 진화 · 상점 · 보스전!</p>
     </div>
 
     <div class="portal-grid">
@@ -587,7 +718,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       <div class="diff-group" id="sea-diff">
         <button class="diff-btn" data-d="1" type="button">쉬움 +1</button>
         <button class="diff-btn active" data-d="2" type="button">보통 +2</button>
-        <button class="diff-btn" data-d="3" type="button">도전 +4</button>
+        <button class="diff-btn" data-d="3" type="button">도전 +3</button>
       </div>
     </div>
 
@@ -599,7 +730,8 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     </div>
 
     <div class="action-strip">
-      <button class="act-pill boss-btn" id="sea-boss-btn" type="button">⚔️ 보스전 출동!</button>
+      <button class="act-pill boss-btn" id="sea-boss-btn" type="button">⚔️ 보스전</button>
+      <button class="act-pill shop-btn" id="sea-shop-btn" type="button">🛒 상점</button>
       <button class="act-pill chest-pill" id="sea-chest-pill" type="button">🎁 0/10</button>
     </div>
     <div class="fever-bar" id="sea-fever-bar">🔥 피버 타임! 보상 2배 (<span id="sea-fever-sec">60</span>초)</div>
@@ -625,7 +757,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       <div class="diff-group" id="bot-diff">
         <button class="diff-btn" data-d="1" type="button">쉬움 +1</button>
         <button class="diff-btn active" data-d="2" type="button">보통 +2</button>
-        <button class="diff-btn" data-d="3" type="button">도전 +4</button>
+        <button class="diff-btn" data-d="3" type="button">도전 +3</button>
       </div>
     </div>
 
@@ -637,7 +769,8 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     </div>
 
     <div class="action-strip">
-      <button class="act-pill bond-btn" id="bot-bond-btn" type="button">🎯 5·10 모으기</button>
+      <button class="act-pill bond-btn" id="bot-bond-btn" type="button">🎯 5·10</button>
+      <button class="act-pill shop-btn" id="bot-shop-btn" type="button">🛒 상점</button>
       <button class="act-pill chest-pill" id="bot-chest-pill" type="button">🎁 0/10</button>
     </div>
     <div class="fever-bar" id="bot-fever-bar">🔥 피버 타임! 보상 2배 (<span id="bot-fever-sec">60</span>초)</div>
@@ -654,7 +787,28 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
 (function () {
   "use strict";
 
-  var UP_COST = { 1: 3, 2: 6 }; // Lv.1->Lv.2: 3, Lv.2->Lv.3: 6
+  var MAX_LV = 10;
+  // Lv.1->10 cost curve (total 486 per card -> 14,580 for all 30!)
+  var UP_COST = { 1: 3, 2: 6, 3: 12, 4: 20, 5: 35, 6: 55, 7: 80, 8: 115, 9: 160 };
+  var TIER_META = {
+    1: { name: "브론즈 기본", badge: "브론즈", icon: "●", color: "#cd9b6e" },
+    2: { name: "실버 물결", badge: "실버", icon: "◆", color: "#9be8ff" },
+    3: { name: "골드 진화!", badge: "골드 진화", icon: "👑", color: "#ffd859" },
+    4: { name: "에메랄드 크리스탈", badge: "에메랄드", icon: "💎", color: "#34f5a8" },
+    5: { name: "사파이어 정예", badge: "정예", icon: "⚡", color: "#5eb8ff" },
+    6: { name: "루비 플레임", badge: "루비", icon: "🔥", color: "#ff6b7a" },
+    7: { name: "아메지스트 프리즘", badge: "프리즘", icon: "🔮", color: "#d896ff" },
+    8: { name: "다이아몬드 날개", badge: "다이아", icon: "🪽", color: "#a5f3fc" },
+    9: { name: "오로라 마스터", badge: "마스터", icon: "🌌", color: "#72efdd" },
+    10: { name: "신화 홀로그램 MAX", badge: "신화 MAX", icon: "🌈👑", color: "#ffd859" }
+  };
+  var THEMES = [
+    { id: "default", name: "심해 블루 (기본)", seaCost: 0, botCost: 0, sw: "linear-gradient(135deg,#064863,#021824)" },
+    { id: "coral", name: "산호초 핑크", seaCost: 80, botCost: 30, sw: "linear-gradient(135deg,#a83279,#3d1845)" },
+    { id: "gold", name: "황금 보물섬", seaCost: 150, botCost: 60, sw: "linear-gradient(135deg,#d4960a,#3b2705)" },
+    { id: "aurora", name: "오로라 북극해", seaCost: 250, botCost: 90, sw: "linear-gradient(135deg,#0d9488,#3b1d78)" },
+    { id: "galaxy", name: "은하수 우주바다", seaCost: 400, botCost: 140, sw: "linear-gradient(135deg,#5b21b6,#06071c)" }
+  ];
 
   var SEA_CARDS = [
     {
@@ -923,10 +1077,21 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
 
   function getDiff(m) { var d = lsGetInt("bm_" + m + "_diff", 2); return (d >= 1 && d <= 3) ? d : 2; }
   function isUnlocked(m, id) { return lsGetBool("bm_" + m + "_unlock_" + id, false); }
-  function getLv(m, id) { var l = lsGetInt("bm_" + m + "_lv_" + id, 1); return Math.min(3, Math.max(1, l)); }
+  function getLv(m, id) { var l = lsGetInt("bm_" + m + "_lv_" + id, 1); return Math.min(MAX_LV, Math.max(1, l)); }
   function getScore(m) { return lsGetInt(m === "sea" ? "bm_sea_pearls" : "bm_bot_bolts", 0); }
   function getSpent(m) { return lsGetInt("bm_" + m + "_spent", 0); }
   function getSpare(m) { return Math.max(0, getScore(m) - getSpent(m)); }
+  function getGear(m, k) { return lsGetInt("bm_" + m + "_gear_" + k, 0); }
+  function getTheme(m) { try { return localStorage.getItem("bm_" + m + "_theme") || "default"; } catch (e) { return "default"; } }
+  function hasTheme(m, id) { return id === "default" || lsGetBool("bm_" + m + "_th_" + id, false); }
+  function applyTheme(m) {
+    var base = "mode-" + m;
+    if (m === "sea" || m === "bot") {
+      var th = getTheme(m);
+      if (th && th !== "default") base += " theme-" + th;
+    }
+    document.body.className = base;
+  }
 
   function canUpgradeAny(m) {
     var spare = getSpare(m);
@@ -934,7 +1099,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     for (var i = 0; i < list.length; i++) {
       if (isUnlocked(m, list[i].id)) {
         var lv = getLv(m, list[i].id);
-        if (lv < 3 && spare >= UP_COST[lv]) return true;
+        if (lv < MAX_LV && spare >= UP_COST[lv]) return true;
       }
     }
     return false;
@@ -1028,13 +1193,15 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     var sKey = mode === "sea" ? "bm_sea_pearls" : "bm_bot_bolts";
     var cKey = "bm_" + mode + "_solved";
     streaks[mode]++;
-    var rewardMap = { 1: 1, 2: 2, 3: 4 };
+    var rewardMap = { 1: 1, 2: 2, 3: 3 };
     var gain = rewardMap[getDiff(mode)] || 1;
     var bonus = (streaks[mode] > 0 && streaks[mode] % 3 === 0) ? 1 : 0;
+    var magnetLv = getGear(mode, "magnet");
+    var magBonus = (magnetLv > 0 && Math.random() < Math.min(0.65, magnetLv * 0.14)) ? 1 : 0;
     var feverMult = isFever(mode) ? 2 : 1;
     var startedFever = false;
     if (streaks[mode] === 5 && !isFever(mode)) { startFever(mode); feverMult = 2; startedFever = true; }
-    var totalGain = (gain + bonus) * feverMult;
+    var totalGain = (gain + bonus + magBonus) * feverMult;
 
     var newScore = lsGetInt(sKey, 0) + totalGain;
     lsSet(sKey, newScore);
@@ -1305,7 +1472,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
   }
 
   function goScreen(mode) {
-    clearNext(); currentMode = mode; document.body.className = "mode-" + mode;
+    clearNext(); currentMode = mode; applyTheme(mode);
     document.querySelectorAll(".screen").forEach(function (s) { s.classList.remove("active"); });
     document.getElementById("screen-" + mode).classList.add("active");
     updateScoreUI();
@@ -1313,31 +1480,34 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     if (mode === "bot") { syncDiffUI("bot"); renderBotTab(botTab); }
   }
 
-  /* ---- Card Modal with Lv.1 -> Lv.2 -> Lv.3 REAL VISUAL EVOLUTION ---- */
+  /* ---- Card Modal with Lv.1 -> Lv.10 FULL VISUAL TRANSFORMATION ---- */
   function openCardModal(mode, card, isNew, justEvolved) {
     var bg = document.getElementById("modal-bg"), box = document.getElementById("modal-box");
     var lv = getLv(mode, card.id), spare = getSpare(mode), unit = mode === "sea" ? "진주" : "에너지";
-    var cls = "modal-box" + (mode === "bot" ? " bot-theme" : "") + (lv === 2 ? " lv2-box" : "") + (lv === 3 ? " lv3-box" : "");
+    var tm = TIER_META[lv] || TIER_META[1];
+    var cls = "modal-box" + (mode === "bot" ? " bot-theme" : "") + (lv >= 3 ? " lv3-box" : lv === 2 ? " lv2-box" : "");
     box.className = cls; box.innerHTML = "";
 
-    var tag = justEvolved ? "전설 진화 대성공! 모습 변신!"
+    var tag = justEvolved ? (lv === 10 ? "🌈 궁극 신화 Lv.10 달성!!" : lv === 3 ? "👑 전설 진화! 모습 변신!" : tm.icon + " Lv." + lv + " " + tm.name + " 승급!")
       : isNew ? (mode === "sea" ? "새 바다 친구 발견!" : "새 변신 로봇 합류!")
-      : (lv === 3 ? (hasEvoArt(mode) ? "Lv.3 진화 완료! 황금 전설" : "Lv.3 황금 전설 완성!")
-      : lv === 2 ? "Lv.2 은빛 레어! (다음 단계 변신!)" : "Lv.1 기본 카드");
+      : ("Lv." + lv + " / " + MAX_LV + " · " + tm.name);
     var h = el("div", "display", tag);
-    h.style.fontSize = "15.5px";
-    h.style.color = lv === 3 ? "#ffd859" : lv === 2 ? "#7ee8ff" : "#7ff2de";
-    h.style.marginBottom = "8px";
+    h.style.fontSize = "15.5px"; h.style.color = tm.color; h.style.marginBottom = "4px";
     box.appendChild(h);
 
-    var pic = el("div", "modal-pic" + (justEvolved ? " evo-pop" : ""));
+    var pwrap = el("div", "modal-pic-wrap");
+    if (lv >= 5) pwrap.appendChild(el("div", "modal-ring" + (lv >= 10 ? " r-myth" : "")));
+    var crest = el("div", "modal-crest", tm.icon + " " + tm.badge);
+    crest.style.background = lv === 10 ? "linear-gradient(90deg,#ff5e7e,#ffd859,#5de0c9)" : tm.color;
+    crest.style.color = (lv === 5 || lv === 6 || lv === 7 || lv === 9) ? "#fff" : "#1d1202";
+    pwrap.appendChild(crest);
+
+    var pic = el("div", "modal-pic tier-lv" + lv + (lv >= 6 ? " shine-on" : "") + (justEvolved ? " evo-pop" : ""));
     var img = document.createElement("img"); img.src = cardImg(mode, card, lv); img.alt = card.name;
     pic.appendChild(img);
-    if (mode === "bot") {
-      pic.style.cursor = "pointer";
-      pic.onclick = function () { sfxTransform(); playVoice("v_b_" + card.id); };
-    }
-    box.appendChild(pic);
+    if (mode === "bot") { pic.style.cursor = "pointer"; pic.onclick = function () { sfxTransform(); playVoice("v_b_" + card.id); }; }
+    pwrap.appendChild(pic);
+    box.appendChild(pwrap);
 
     if (mode === "bot") {
       var hearBtn = el("button", "tiny-btn", "🔊 " + card.name + " 이름 듣기");
@@ -1350,43 +1520,46 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     if (lv >= 3 && hasEvoArt(mode)) {
       var et = el("div", "evo-toggle");
       var bOld = el("button", "evo-tbtn", "진화 전"); bOld.type = "button";
-      var bNew = el("button", "evo-tbtn active", "Lv.3 진화 후"); bNew.type = "button";
+      var bNew = el("button", "evo-tbtn active", "진화 후 (Lv." + lv + ")"); bNew.type = "button";
       bOld.onclick = function () { img.src = card.img; bOld.classList.add("active"); bNew.classList.remove("active"); sfxBubblePop(1); };
-      bNew.onclick = function () { img.src = cardImg(mode, card, 3); bNew.classList.add("active"); bOld.classList.remove("active"); sfxUpgrade(2); };
+      bNew.onclick = function () { img.src = cardImg(mode, card, lv); bNew.classList.add("active"); bOld.classList.remove("active"); sfxUpgrade(3); };
       et.appendChild(bOld); et.appendChild(bNew); box.appendChild(et);
     }
 
     box.appendChild(el("h3", "modal-title", card.name));
-    box.appendChild(el("div", "modal-stars", lv === 3 ? "★★★" : lv === 2 ? "★★☆" : "★☆☆"));
+    var starsStr = "";
+    for (var si = 0; si < MAX_LV; si++) starsStr += (si < lv ? "★" : "☆");
+    var ms = el("div", "modal-stars", starsStr); ms.style.fontSize = "14px"; ms.style.letterSpacing = "1.5px";
+    box.appendChild(ms);
     box.appendChild(el("p", "modal-sub", card.fact));
 
-    // Secret lore unlocked per level
     var s2 = el("div", "secret-box" + (lv >= 2 ? "" : " locked-s"));
-    s2.appendChild(el("strong", "", lv >= 2 ? "Lv.2 은빛 비밀 해금!" : "Lv.2 비밀 (업그레이드 시 공개)"));
-    s2.appendChild(document.createTextNode(lv >= 2 ? card.lv2 : "카드를 강화하면 숨겨진 비밀이 열려요!"));
+    s2.appendChild(el("strong", "", lv >= 2 ? "Lv.2 비밀 해금!" : "Lv.2 비밀"));
+    s2.appendChild(document.createTextNode(lv >= 2 ? card.lv2 : "Lv.2에서 공개돼요!"));
     box.appendChild(s2);
 
     var s3 = el("div", "secret-box" + (lv >= 3 ? "" : " locked-s"));
-    s3.appendChild(el("strong", "", lv >= 3 ? "Lv.3 황금 전설 비밀!" : "Lv.3 전설 비밀 (최종 진화 시 공개)"));
-    s3.appendChild(document.createTextNode(lv >= 3 ? card.lv3 : "최종 황금 전설까지 올려 보세요!"));
+    s3.appendChild(el("strong", "", lv >= 3 ? (lv >= 10 ? "Lv.10 신화 MAX 칭호 해금!" : "Lv.3 진화 비밀 해금!") : "Lv.3 진화 비밀"));
+    s3.appendChild(document.createTextNode(lv >= 3 ? card.lv3 + (lv >= 5 ? " [보스전 파워 +" + ((lv - 1) * 15) + "%!]" : "") : "Lv.3에서 모습이 변신해요!"));
     box.appendChild(s3);
 
-    var mult = lv === 3 ? 25 : lv === 2 ? 12 : 0;
+    var mult = (lv - 1) * 12;
     var stats = el("div", "modal-stats");
     card.stats.forEach(function (pair) {
       var c = el("div", "stat-chip");
       c.appendChild(el("small", "", pair[0]));
-      var val = pair[2] === "점" ? Math.min(125, pair[1] + mult) + "점" : pair[1] + pair[2];
+      var val = pair[2] === "점" ? (pair[1] + mult) + "점" : pair[1] + pair[2];
       c.appendChild(el("strong", "", val));
       stats.appendChild(c);
     });
     box.appendChild(stats);
 
     var actions = el("div", "modal-actions");
-    if (lv < 3) {
+    if (lv < MAX_LV) {
       var cost = UP_COST[lv];
+      var nextTm = TIER_META[lv + 1];
       var upBtn = el("button", "primary-btn up-btn",
-        (lv === 1 ? "Lv.2 강화 (" : "Lv.3 전설 (") + unit + " " + cost + ")");
+        "Lv." + (lv + 1) + " " + nextTm.badge + " (" + cost + ")");
       upBtn.type = "button";
       upBtn.disabled = spare < cost;
       upBtn.onclick = function () {
@@ -1395,30 +1568,30 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
         var nextLv = lv + 1;
         lsSet("bm_" + mode + "_lv_" + card.id, nextLv);
         updateScoreUI();
-        sfxUpgrade(nextLv);
-        burstConfetti(nextLv === 3, mode === "sea");
-        openCardModal(mode, card, false, nextLv === 3 && hasEvoArt(mode));
+        sfxUpgrade(nextLv >= 5 ? 3 : 2);
+        burstConfetti(nextLv >= 3, mode === "sea");
+        openCardModal(mode, card, false, true);
         if (mode === "sea" && seaTab === "book") renderSeaBook();
         if (mode === "bot" && botTab === "book") renderBotBook();
       };
       actions.appendChild(upBtn);
     }
 
-    var ok = el("button", lv < 3 ? "secondary-btn" : "primary-btn", isNew ? "신난다!" : "닫기");
+    var ok = el("button", lv < MAX_LV ? "secondary-btn" : "primary-btn", isNew ? "신난다!" : "닫기");
     ok.type = "button"; ok.onclick = closeModal;
     actions.appendChild(ok);
     box.appendChild(actions);
 
-    if (lv < 3) {
-      var note = el("div", "", "쓸 수 있는 " + unit + ": " + spare + "개 (새 친구 해금 개수는 그대로 유지!)");
-      note.style.fontSize = "12px"; note.style.color = "rgba(255,255,255,0.68)"; note.style.marginTop = "8px";
+    if (lv < MAX_LV) {
+      var note = el("div", "", "쓸 수 있는 " + unit + ": " + spare + "개 · 올릴수록 테두리·날개·광채가 진화해요!");
+      note.style.fontSize = "12px"; note.style.color = "rgba(255,255,255,0.72)"; note.style.marginTop = "8px";
       box.appendChild(note);
     }
 
     bg.classList.add("open");
-    if (justEvolved && mode === "bot") setTimeout(function () { playVoice("v_b_evo"); }, 180);
+    if (justEvolved && mode === "bot" && lv === 3) setTimeout(function () { playVoice("v_b_evo"); }, 180);
     else if (isNew) { sfxUnlock(mode); burstConfetti(false, mode === "sea"); if (mode === "bot") setTimeout(function () { playVoice("v_b_" + card.id); }, 340); }
-    else if (mode === "bot") { setTimeout(function () { playVoice("v_b_" + card.id); }, 140); }
+    else if (mode === "bot" && !justEvolved) { setTimeout(function () { playVoice("v_b_" + card.id); }, 140); }
   }
 
   function openChestModal(mode) {
@@ -1507,12 +1680,13 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
   function renderSeaTab(tab) {
     clearNext(); seaTab = tab;
     document.querySelectorAll("[data-sea-tab]").forEach(function (b) { b.classList.toggle("active", b.dataset.seaTab === tab); });
-    var bb = document.getElementById("sea-boss-btn");
-    if (bb) bb.classList.toggle("active-mode", tab === "boss");
+    var bb = document.getElementById("sea-boss-btn"); if (bb) bb.classList.toggle("active-mode", tab === "boss");
+    var sb = document.getElementById("sea-shop-btn"); if (sb) sb.classList.toggle("active-mode", tab === "shop");
     if (tab === "ten") renderSeaTen();
     else if (tab === "story") renderSeaStory();
     else if (tab === "cmp") renderSeaCompare();
     else if (tab === "boss") startSeaBoss();
+    else if (tab === "shop") renderShop("sea");
     else renderSeaBook();
   }
 
@@ -1561,7 +1735,15 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     var hSrc = cardImg("sea", hero, hLv);
     var candidates = BOSS_POOL.filter(function (x) { return x.img !== hSrc; });
     var boss = pick(candidates.length ? candidates : BOSS_POOL);
-    bossState = { hero: hero, heroLv: hLv, boss: boss, bossHp: 5, heroHp: 3, wins: 0 };
+    var wins = lsGetInt("bm_sea_boss_wins", 0);
+    var stageLv = Math.min(10, Math.floor(wins / 2) + 1);
+    var shieldGear = getGear("sea", "shield");
+    bossState = {
+      hero: hero, heroLv: hLv, boss: boss, stageLv: stageLv,
+      bossHp: 4 + stageLv, bossMax: 4 + stageLv,
+      heroHp: 3 + shieldGear, heroMax: 3 + shieldGear,
+      reward: 5 + stageLv * 2
+    };
     playVoice("v_boss"); sfxTransform();
     renderSeaBossRound();
   }
@@ -1609,8 +1791,10 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       f.appendChild(ava); f.appendChild(el("div", "fighter-name", name)); f.appendChild(row);
       return { el: f, ava: ava };
     }
-    var hF = mkF("내 " + bs.hero.name + " Lv." + bs.heroLv, cardImg("sea", bs.hero, bs.heroLv), bs.heroHp, 3, false);
-    var bF = mkF(bs.boss.name, bs.boss.img, bs.bossHp, 5, true);
+    var hF = mkF("내 " + bs.hero.name + " Lv." + bs.heroLv, cardImg("sea", bs.hero, bs.heroLv), bs.heroHp, bs.heroMax, false);
+    if (bs.heroLv >= 10) hF.ava.classList.add("t-myth");
+    else if (bs.heroLv >= 6) hF.ava.classList.add("t-high");
+    var bF = mkF("★" + bs.stageLv + " " + bs.boss.name, bs.boss.img, bs.bossHp, bs.bossMax, true);
     arena.appendChild(hF.el); arena.appendChild(el("div", "vs-bolt", "VS")); arena.appendChild(bF.el);
     stage.appendChild(arena);
 
@@ -1624,7 +1808,8 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       var eq = el("div", "eq-box"); eq.appendChild(el("span", "", item.eq)); stage.appendChild(eq);
     }
 
-    var fb = el("div", "feedback", "보스 체력 " + bs.bossHp + " 남음! (이기면 진주 +8!)"); stage.appendChild(fb);
+    var swordLv = getGear("sea", "sword");
+    var fb = el("div", "feedback", "보스 ★" + bs.stageLv + " 체력 " + bs.bossHp + "/" + bs.bossMax + " (승리 시 +" + bs.reward + "!)"); stage.appendChild(fb);
     var grid = el("div", "choice-grid" + (item.kind === "clock" ? "" : " cols-4"));
     item.opts.forEach(function (val) {
       var btn = el("button", "choice-btn", val); btn.type = "button";
@@ -1632,20 +1817,22 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       btn.onclick = function () {
         if (locked) return; locked = true;
         if (val === item.ans) {
-          btn.classList.add("correct"); bs.bossHp--;
+          var critChance = Math.min(0.7, (bs.heroLv >= 5 ? 0.15 : 0) + swordLv * 0.15);
+          var dmg = (Math.random() < critChance) ? 2 : 1;
+          btn.classList.add("correct"); bs.bossHp = Math.max(0, bs.bossHp - dmg);
           hF.ava.classList.add("atk"); bF.ava.classList.add("hit");
-          sfxLaunch(); burstConfetti(false, true);
+          sfxLaunch(); burstConfetti(dmg > 1, true);
           if (bs.bossHp <= 0) {
             var wins = lsGetInt("bm_sea_boss_wins", 0) + 1; lsSet("bm_sea_boss_wins", wins);
-            var unlocked = grantExtraScore("sea", 8);
+            var unlocked = grantExtraScore("sea", bs.reward);
             playVoice("v_win"); sfxUpgrade(3); burstConfetti(true, true);
-            fb.className = "feedback ok"; fb.textContent = "보스 승리! 진주 +8! (통산 " + wins + "승)";
+            fb.className = "feedback ok"; fb.textContent = "보스 승리! 진주 +" + bs.reward + "! (통산 " + wins + "승)";
             activeTimer = setTimeout(function () {
               if (unlocked) openCardModal("sea", unlocked, true);
               renderSeaBossWin(bs.hero, bs.boss, wins);
             }, 900);
           } else {
-            fb.className = "feedback ok"; fb.textContent = "크리티컬 히트! 보스 체력 " + bs.bossHp + "!";
+            fb.className = "feedback ok"; fb.textContent = (dmg > 1 ? "⚡ 크리티컬 2배! " : "히트! ") + "보스 체력 " + bs.bossHp + "!";
             activeTimer = setTimeout(renderSeaBossRound, 780);
           }
         } else {
@@ -1863,13 +2050,113 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
   function renderBotTab(tab) {
     clearNext(); botTab = tab;
     document.querySelectorAll("[data-bot-tab]").forEach(function (b) { b.classList.toggle("active", b.dataset.botTab === tab); });
-    var bbt = document.getElementById("bot-bond-btn");
-    if (bbt) bbt.classList.toggle("active-mode", tab === "bond");
+    var bbt = document.getElementById("bot-bond-btn"); if (bbt) bbt.classList.toggle("active-mode", tab === "bond");
+    var sbb = document.getElementById("bot-shop-btn"); if (sbb) sbb.classList.toggle("active-mode", tab === "shop");
     if (tab === "count") renderBotCount();
     else if (tab === "more") renderBotMore();
     else if (tab === "seq") renderBotSeq();
     else if (tab === "bond") renderBotBond();
+    else if (tab === "shop") renderShop("bot");
     else renderBotBook();
+  }
+
+  /* ===== SHOP (Gacha + Live Themes + Boss Gear) ===== */
+  function renderShop(mode) {
+    var stage = document.getElementById(mode + "-stage"); stage.innerHTML = "";
+    var spare = getSpare(mode), unit = mode === "sea" ? "진주" : "에너지";
+    var gachaCost = mode === "sea" ? 25 : 15;
+
+    var ws = el("div", "wallet-strip");
+    var w1 = el("div", "wallet-box"); w1.appendChild(el("small", "", "쓸 수 있는 " + unit)); w1.appendChild(el("strong", "", spare + "개"));
+    var w2 = el("div", "wallet-box"); w2.appendChild(el("small", "", "장착 테마"));
+    var curTh = THEMES.filter(function (t) { return t.id === getTheme(mode); })[0] || THEMES[0];
+    w2.appendChild(el("strong", "", curTh.name.split(" ")[0]));
+    var w3 = el("div", "wallet-box"); w3.appendChild(el("small", "", "보물 자석")); w3.appendChild(el("strong", "", "Lv." + getGear(mode, "magnet")));
+    ws.appendChild(w1); ws.appendChild(w2); ws.appendChild(w3); stage.appendChild(ws);
+
+    // 1. Mystery Gacha
+    stage.appendChild(el("div", "shop-sec-title", "🎲 미스터리 행운 뽑기"));
+    var gc = el("div", "shop-card");
+    var gi = el("div", "shop-info");
+    gi.appendChild(el("strong", "", "랜덤 카드 +1레벨업권 & 보너스!"));
+    gi.appendChild(el("small", "", "모은 친구 중 1장 즉시 +1 레벨업, 또는 대박 " + unit + " 보너스!"));
+    var gb = el("button", "shop-buy", unit + " " + gachaCost); gb.type = "button"; gb.disabled = spare < gachaCost;
+    gb.onclick = function () {
+      if (getSpare(mode) < gachaCost) return;
+      lsSet("bm_" + mode + "_spent", getSpent(mode) + gachaCost);
+      var list = (mode === "sea" ? SEA_CARDS : BOT_CARDS).filter(function (c) { return isUnlocked(mode, c.id) && getLv(mode, c.id) < MAX_LV; });
+      var roll = Math.random();
+      if (list.length > 0 && roll < 0.65) {
+        var lucky = pick(list);
+        var nl = getLv(mode, lucky.id) + 1;
+        lsSet("bm_" + mode + "_lv_" + lucky.id, nl);
+        updateScoreUI(); sfxUpgrade(3); burstConfetti(true, mode === "sea");
+        openCardModal(mode, lucky, false, true);
+      } else {
+        var bonus = mode === "sea" ? randInt(10, 40) : randInt(6, 22);
+        grantExtraScore(mode, bonus); sfxUpgrade(2); burstConfetti(true, mode === "sea");
+        var fb = el("div", "feedback ok", "대박! 보너스 " + unit + " +" + bonus + " 당첨!");
+        stage.insertBefore(fb, stage.firstChild);
+      }
+      renderShop(mode);
+    };
+    gc.appendChild(gi); gc.appendChild(gb); stage.appendChild(gc);
+
+    // 2. Boss & Magnet Upgrades
+    stage.appendChild(el("div", "shop-sec-title", "⚔️ 장비 강화 (계속 올릴 수 있어요!)"));
+    var gg = el("div", "shop-grid");
+    var gearItems = mode === "sea"
+      ? [
+          { k: "shield", n: "🛡 방패 강화", d: "보스전 시작 체력 +1", base: 40, step: 30 },
+          { k: "sword", n: "⚡ 번개 검", d: "보스전 2배 크리티컬 확률 업!", base: 50, step: 40 },
+          { k: "magnet", n: "✨ 진주 자석", d: "문제 맞출 때 확률 보너스 +1", base: 60, step: 45 }
+        ]
+      : [
+          { k: "magnet", n: "✨ 에너지 자석", d: "문제 맞출 때 확률 보너스 +1", base: 25, step: 20 }
+        ];
+    gearItems.forEach(function (it) {
+      var lv = getGear(mode, it.k), cost = it.base + lv * it.step;
+      var row = el("div", "shop-card"), inf = el("div", "shop-info");
+      inf.appendChild(el("strong", "", it.n + " (Lv." + lv + ")"));
+      inf.appendChild(el("small", "", it.d));
+      var btn = el("button", "shop-buy", unit + " " + cost); btn.type = "button"; btn.disabled = spare < cost;
+      btn.onclick = function () {
+        if (getSpare(mode) < cost) return;
+        lsSet("bm_" + mode + "_spent", getSpent(mode) + cost);
+        lsSet("bm_" + mode + "_gear_" + it.k, lv + 1);
+        updateScoreUI(); sfxUpgrade(2); burstConfetti(false, mode === "sea");
+        renderShop(mode);
+      };
+      row.appendChild(inf); row.appendChild(btn); gg.appendChild(row);
+    });
+    stage.appendChild(gg);
+
+    // 3. Live Background Themes
+    stage.appendChild(el("div", "shop-sec-title", "🎨 배경 테마 꾸미기"));
+    var tg = el("div", "shop-grid");
+    THEMES.forEach(function (th) {
+      var owned = hasTheme(mode, th.id), active = getTheme(mode) === th.id;
+      var cost = mode === "sea" ? th.seaCost : th.botCost;
+      var row = el("div", "shop-card");
+      var sw = el("div", "theme-sw"); sw.style.background = th.sw; row.appendChild(sw);
+      var inf = el("div", "shop-info");
+      inf.appendChild(el("strong", "", th.name));
+      inf.appendChild(el("small", "", active ? "지금 사용 중!" : owned ? "언제든 바꿀 수 있어요" : "게임 배경 전체가 확 바뀌어요!"));
+      var btn = el("button", "shop-buy" + (active ? " equipped" : owned ? " owned-t" : ""), active ? "장착중" : owned ? "바꾸기" : (unit + " " + cost));
+      btn.type = "button"; if (!owned && spare < cost) btn.disabled = true;
+      btn.onclick = function () {
+        if (!owned) {
+          if (getSpare(mode) < cost) return;
+          lsSet("bm_" + mode + "_spent", getSpent(mode) + cost);
+          lsSet("bm_" + mode + "_th_" + th.id, "1");
+          sfxUpgrade(3); burstConfetti(true, mode === "sea");
+        } else { sfxBubblePop(3); }
+        lsSet("bm_" + mode + "_theme", th.id);
+        applyTheme(mode); updateScoreUI(); renderShop(mode);
+      };
+      row.appendChild(inf); row.appendChild(btn); tg.appendChild(row);
+    });
+    stage.appendChild(tg);
   }
   function renderBotBond() {
     var stage = document.getElementById("bot-stage"); stage.innerHTML = "";
@@ -2012,7 +2299,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     var score = getScore(mode), spare = getSpare(mode);
     var unlockedCount = cards.filter(function (c) { return isUnlocked(mode, c.id); }).length;
     var totalStars = cards.reduce(function (acc, c) { return acc + (isUnlocked(mode, c.id) ? getLv(mode, c.id) : 0); }, 0);
-    var maxStars = cards.length * 3;
+    var maxStars = cards.length * MAX_LV;
 
     var ws = el("div", "wallet-strip");
     var w1 = el("div", "wallet-box"); w1.appendChild(el("small", "", "쓸 수 있는 " + unit)); w1.appendChild(el("strong", "", spare + "개"));
@@ -2040,7 +2327,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     var shown = cards.filter(function (c) {
       var open = isUnlocked(mode, c.id), lv = getLv(mode, c.id);
       if (bookFilter[mode] === "owned") return open;
-      if (bookFilter[mode] === "up") return open && lv < 3 && spare >= UP_COST[lv];
+      if (bookFilter[mode] === "up") return open && lv < MAX_LV && spare >= UP_COST[lv];
       return true;
     });
 
@@ -2054,17 +2341,18 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     var grid = el("div", "collect-grid");
     shown.forEach(function (card) {
       var open = isUnlocked(mode, card.id), lv = open ? getLv(mode, card.id) : 0;
-      var readyUp = open && lv < 3 && spare >= UP_COST[lv];
-      var cCls = "coll-card" + (open ? (lv === 3 ? " lv3" : lv === 2 ? " lv2" : "") : " locked");
+      var readyUp = open && lv < MAX_LV && spare >= UP_COST[lv];
+      var cCls = "coll-card" + (open ? (" lv" + lv) : " locked");
       var btn = el("button", cCls, ""); btn.type = "button";
 
       var iw = el("div", "coll-img");
       var img = document.createElement("img"); img.src = open ? cardImg(mode, card, lv) : card.img; img.alt = card.name; iw.appendChild(img);
       if (open) {
-        var lb = el("span", "lv-badge" + (lv === 3 ? " lv3" : lv === 2 ? " lv2" : ""),
-          lv === 3 ? "Lv.3 ★★★" : lv === 2 ? "Lv.2 ★★" : "Lv.1 ★");
+        var tm = TIER_META[lv] || TIER_META[1];
+        var lb = el("span", "lv-badge lv" + lv, "Lv." + lv + (lv >= MAX_LV ? " MAX" : " ★"));
         iw.appendChild(lb);
-        if (readyUp) iw.appendChild(el("span", "up-ready-pill", "강화!"));
+        if (lv >= 2) iw.appendChild(el("span", "tier-orn t" + lv, tm.icon + " " + tm.badge));
+        if (readyUp) iw.appendChild(el("span", "up-ready-pill", "UP!"));
       } else {
         var lo = el("div", "lock-overlay"); lo.innerHTML = LOCK_SVG; lo.appendChild(el("span", "", unit + " " + card.need + "개"));
         iw.appendChild(lo);
@@ -2074,7 +2362,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       var bd = el("div", "coll-body");
       bd.appendChild(el("h3", "coll-name", open ? card.name : "???"));
       bd.appendChild(el("p", "coll-meta", open
-        ? (lv === 3 ? "전설 진화 완료!" : readyUp ? "눌러서 업그레이드!" : card.role)
+        ? (lv >= MAX_LV ? "🌈 신화 MAX 완성!" : readyUp ? ("Lv." + (lv + 1) + " 강화 (" + UP_COST[lv] + ")") : (TIER_META[lv].badge + " · " + card.role))
         : "조금만 더 풀면 열려요!"));
       btn.appendChild(bd);
 
@@ -2101,7 +2389,9 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
   document.querySelectorAll("#sea-diff .diff-btn").forEach(function (b) { b.addEventListener("click", function () { lsSet("bm_sea_diff", b.dataset.d); syncDiffUI("sea"); sfxSplash(); renderSeaTab(seaTab); }); });
   document.querySelectorAll("#bot-diff .diff-btn").forEach(function (b) { b.addEventListener("click", function () { lsSet("bm_bot_diff", b.dataset.d); syncDiffUI("bot"); sfxTransform(); renderBotTab(botTab); }); });
   document.getElementById("sea-boss-btn").addEventListener("click", function () { renderSeaTab("boss"); });
+  document.getElementById("sea-shop-btn").addEventListener("click", function () { sfxBubblePop(3); renderSeaTab("shop"); });
   document.getElementById("bot-bond-btn").addEventListener("click", function () { sfxTransform(); renderBotTab("bond"); });
+  document.getElementById("bot-shop-btn").addEventListener("click", function () { sfxTransform(); renderBotTab("shop"); });
   document.getElementById("sea-chest-pill").addEventListener("click", function () { openChestModal("sea"); });
   document.getElementById("bot-chest-pill").addEventListener("click", function () { openChestModal("bot"); });
   document.getElementById("btn-sound-home").addEventListener("click", toggleSound);
