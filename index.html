@@ -235,6 +235,17 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
 
 .goal-pill { align-self: center; padding: 6px 14px; border-radius: 999px; font-family: "Jua", "Pretendard", sans-serif; font-size: 16px; background: rgba(255,212,71,0.22); border: 1.5px solid rgba(255,212,71,0.6); color: #fff2be; }
 .goal-pill.less { background: rgba(93,224,201,0.20); border-color: rgba(93,224,201,0.6); color: #d7fff8; }
+.goal-pill.big-sym { font-size: 20px; padding: 8px 20px; letter-spacing: 0.03em; }
+.voice-btn {
+  appearance: none; border: 2px solid #ffe28a; background: linear-gradient(145deg, #ffd447, #ff9f1c);
+  color: #211502; width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 5px 14px rgba(255, 196, 56, 0.35);
+}
+.voice-btn:active { transform: scale(0.92); }
+.voice-btn.speaking { animation: voicePulse 0.65s ease-in-out infinite; }
+@keyframes voicePulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.10); } }
+.step-cue { display: flex; justify-content: center; align-items: center; gap: 6px; font-family: "Jua", "Pretendard", sans-serif; font-size: 18px; color: #ffe28a; }
 .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; flex: 1; align-content: center; }
 .vs-card {
   appearance: none; border: 2.5px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.10);
@@ -515,10 +526,10 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     </div>
 
     <div class="mode-tabs" role="tablist">
-      <button class="mode-tab bot-tab active" data-bot-tab="count" type="button">하나씩 세기</button>
-      <button class="mode-tab bot-tab" data-bot-tab="more" type="button">양 비교</button>
-      <button class="mode-tab bot-tab" data-bot-tab="seq" type="button">출발 번호</button>
-      <button class="mode-tab bot-tab" data-bot-tab="book" type="button">로봇 카드<span class="tab-dot" id="bot-up-dot"></span></button>
+      <button class="mode-tab bot-tab active" data-bot-tab="count" type="button">● 세기</button>
+      <button class="mode-tab bot-tab" data-bot-tab="more" type="button">▲▼ 비교</button>
+      <button class="mode-tab bot-tab" data-bot-tab="seq" type="button">1·2·? 출발</button>
+      <button class="mode-tab bot-tab" data-bot-tab="book" type="button">★ 카드<span class="tab-dot" id="bot-up-dot"></span></button>
     </div>
 
     <div class="stage" id="bot-stage"></div>
@@ -849,6 +860,40 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     return { card: null, gain: totalGain, bonus: bonus };
   }
 
+  /* ---- Real Korean Voice Guidance (works offline for 6-year-old pre-reader!) ---- */
+  var curVoice = null;
+  var activeVoiceBtn = null;
+  var VOICE_SVG = '<svg class="ico" style="width:28px;height:28px" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>';
+  function stopVoice() {
+    if (curVoice) { try { curVoice.pause(); curVoice.currentTime = 0; } catch (e) {} curVoice = null; }
+    if (activeVoiceBtn) { activeVoiceBtn.classList.remove("speaking"); activeVoiceBtn = null; }
+  }
+  function playVoice(name, btn) {
+    if (!lsGetBool("bm_sound", true)) return;
+    stopVoice();
+    try {
+      var a = new Audio("audio/" + name + ".mp3");
+      curVoice = a;
+      if (btn) { activeVoiceBtn = btn; btn.classList.add("speaking"); }
+      a.onended = a.onerror = function () {
+        if (activeVoiceBtn === btn && btn) { btn.classList.remove("speaking"); activeVoiceBtn = null; }
+      };
+      var p = a.play();
+      if (p && p.catch) p.catch(function () {
+        if (btn) btn.classList.remove("speaking");
+      });
+    } catch (e) {}
+  }
+  function attachVoiceBtn(headEl, clipName) {
+    var vb = el("button", "voice-btn", ""); vb.type = "button";
+    vb.setAttribute("aria-label", "문제 다시 듣기");
+    vb.innerHTML = VOICE_SVG;
+    vb.onclick = function () { playVoice(clipName, vb); };
+    headEl.appendChild(vb);
+    setTimeout(function () { playVoice(clipName, vb); }, 180);
+    return vb;
+  }
+
   /* ---- Web Audio SFX ---- */
   var audioCtx = null;
   function getCtx() {
@@ -929,7 +974,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     document.getElementById("sound-label-sea").textContent = on ? "ON" : "OFF";
     document.getElementById("sound-label-bot").textContent = on ? "ON" : "OFF";
   }
-  function toggleSound() { var on = lsGetBool("bm_sound", true); lsSet("bm_sound", on ? "0" : "1"); updateSoundButtons(); if (!on) sfxBubblePop(3); }
+  function toggleSound() { var on = lsGetBool("bm_sound", true); lsSet("bm_sound", on ? "0" : "1"); updateSoundButtons(); if (on) stopVoice(); else sfxBubblePop(3); }
 
   function burstConfetti(isGold, isSea) {
     var layer = document.getElementById("confetti");
@@ -997,7 +1042,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
   }
 
   var currentMode = "home", seaTab = "ten", botTab = "count", activeTimer = null;
-  function clearNext() { if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; } }
+  function clearNext() { if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; } stopVoice(); }
 
   function updateScoreUI(mode, bump) {
     var s = getScore("sea"), b = getScore("bot");
@@ -1128,7 +1173,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     }
 
     bg.classList.add("open");
-    if (isNew) { sfxUnlock(mode); burstConfetti(false, mode === "sea"); }
+    if (isNew) { sfxUnlock(mode); burstConfetti(false, mode === "sea"); if (mode === "bot") setTimeout(function () { playVoice("v_newbot"); }, 320); }
   }
 
   function openResetModal(mode) {
@@ -1161,6 +1206,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
   function celebrateCorrect(mode, guideAva, fbEl, msgBase, onNext) {
     var res = addReward(mode);
     sfxGood(mode); burstConfetti(false, mode === "sea");
+    if (mode === "bot" && !res.card) setTimeout(function () { playVoice("v_good"); }, 220);
     if (guideAva) { guideAva.classList.remove("happy"); void guideAva.offsetWidth; guideAva.classList.add("happy"); }
     if (fbEl) {
       var unit = mode === "sea" ? "진주" : "에너지";
@@ -1349,27 +1395,28 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     if (diff===1) { cntA=randInt(2,7); total=cntA; maxSlots=10; }
     else if (diff===2) { cntA=randInt(5,12); total=cntA; maxSlots=15; }
     else { cntA=randInt(4,8); cntB=randInt(3,7); total=cntA+cntB; maxSlots=15; }
-    var ph = buildPromptHead(guide, diff===3 ? "노란 공 "+cntA+" + 분홍 공 "+cntB+" = ?" : "에너지 볼이 모두 몇 개일까요?",
-      diff===3 ? "도전 보너스 에너지 +4! 하나씩 눌러 세어요" : "공을 하나씩 콕콕 눌러 세어 보세요!");
+    var ph = buildPromptHead(guide, diff===3 ? "● "+cntA+" + ● "+cntB+" = ?" : "몇 개일까요?",
+      diff===3 ? "공을 누르면 숫자를 읽어 줘요!" : "공을 콕! 눌러 세어 봐요");
     stage.appendChild(ph.el);
-    var counted = 0, countBadge = el("div", "display", "지금 센 공: 0개"); countBadge.style.fontSize = "16px"; countBadge.style.color = "#ffe28a";
+    attachVoiceBtn(ph.el, diff===3 ? "v_count_add" : "v_count");
+    var counted = 0, countBadge = el("div", "display", "● 0"); countBadge.style.fontSize = "22px"; countBadge.style.color = "#ffe28a";
     var frame = el("div", "ten-frame");
     for (var i = 0; i < maxSlots; i++) {
       var cls = "frame-slot" + (i < cntA ? " filled-bot" : i < total ? " filled-bot-b" : "");
       var s = el("div", cls);
-      if (i < total) (function (slot) { var on = false; slot.onclick = function () { if (on) return; on = true; counted++; slot.classList.add("counted"); slot.innerHTML = ""; slot.appendChild(el("span", "slot-num", String(counted))); countBadge.textContent = "지금 센 공: " + counted + "개"; sfxBotCount(counted); }; })(s);
+      if (i < total) (function (slot) { var on = false; slot.onclick = function () { if (on) return; on = true; counted++; slot.classList.add("counted"); slot.innerHTML = ""; slot.appendChild(el("span", "slot-num", String(counted))); countBadge.textContent = "● " + counted; sfxBotCount(counted); playVoice("c_" + Math.min(15, counted)); }; })(s);
       frame.appendChild(s);
     }
     stage.appendChild(frame);
     var fb = el("div", "feedback", nextGoalText("bot")); stage.appendChild(fb);
-    var hRow = el("div", "helper-row"); var sk = el("button", "tiny-btn", "다음 문제"); sk.type = "button"; sk.onclick = renderBotCount; hRow.appendChild(countBadge); hRow.appendChild(sk); stage.appendChild(hRow);
+    var hRow = el("div", "helper-row"); var sk = el("button", "tiny-btn", "▶ 다음"); sk.type = "button"; sk.onclick = renderBotCount; hRow.appendChild(countBadge); hRow.appendChild(sk); stage.appendChild(hRow);
     var grid = el("div", "choice-grid cols-4");
     makeChoices(total, 1, 15, 4).forEach(function (num) {
       var btn = el("button", "choice-btn", String(num)); btn.type = "button";
       btn.onclick = function () {
         if (locked) return;
         if (num === total) { locked = true; btn.classList.add("correct"); celebrateCorrect("bot", ph.ava, fb, total + "개 충전 완료!", renderBotCount); }
-        else { streaks.bot = 0; updateScoreUI(); sfxTry("bot"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fb.className = "feedback try"; fb.textContent = "하나씩 끝까지 눌러 볼까?"; }
+        else { streaks.bot = 0; updateScoreUI(); sfxTry("bot"); playVoice("v_try"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fb.className = "feedback try"; fb.textContent = "다시 세어 볼까요?"; }
       };
       grid.appendChild(btn);
     });
@@ -1382,19 +1429,20 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     if (diff===1) { do { a=randInt(1,8); b=randInt(1,8); } while (a===b); }
     else if (diff===2) { a=randInt(4,11); b=a+pick([-2,-1,1,2]); if (b<2) b=a+1; }
     else { var a1=randInt(2,6),a2=randInt(2,6),b1=randInt(2,6),b2=randInt(2,6); a=a1+a2; b=b1+b2; if (a===b){b1++;b++;} tA=a1+" + "+a2; tB=b1+" + "+b2; }
-    var ph = buildPromptHead(cL, askMore ? "어느 로봇 에너지가 더 많을까요?" : "어느 로봇 에너지가 더 적을까요?", "차이가 작아요! 잘 세어 보세요");
-    stage.appendChild(ph.el); stage.appendChild(el("div", "goal-pill" + (askMore ? "" : " less"), askMore ? "더 많은 쪽!" : "더 적은 쪽!"));
+    var ph = buildPromptHead(cL, askMore ? "▲▲▲ 더 많은 쪽!" : "▼ 더 적은 쪽!", "스피커를 누르면 읽어 줘요");
+    stage.appendChild(ph.el);
+    attachVoiceBtn(ph.el, askMore ? "v_more" : "v_less");
+    stage.appendChild(el("div", "goal-pill big-sym" + (askMore ? "" : " less"), askMore ? "▲▲▲ 많음" : "▼ 적음"));
     var vs = el("div", "vs-grid"), fb = el("div", "feedback", nextGoalText("bot"));
     function mk(cnt, other, bot, cls, lbl, expr) {
       var btn = el("button", "vs-card", ""); btn.type = "button";
       var ava = el("div", "guide-ava"); var img = document.createElement("img"); img.src = bot.img; img.alt = bot.name; ava.appendChild(img); btn.appendChild(ava);
       if (expr) { var eb = el("div", "vs-big", expr); eb.style.fontSize = "25px"; btn.appendChild(eb); }
       var dots = el("div", "vs-dots"); for (var i=0;i<cnt;i++) dots.appendChild(el("div", "vs-dot " + cls)); btn.appendChild(dots);
-      btn.appendChild(el("span", "vs-tag", lbl));
       btn.onclick = function () {
         if (locked) return;
         if (askMore ? (cnt > other) : (cnt < other)) { locked = true; btn.classList.add("correct"); celebrateCorrect("bot", ph.ava, fb, cnt + (cnt>other?"개가 더 많아요!":"개가 더 적어요!"), renderBotMore); }
-        else { streaks.bot = 0; updateScoreUI(); sfxTry("bot"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fb.className = "feedback try"; fb.textContent = "다시 세어 봐요!"; }
+        else { streaks.bot = 0; updateScoreUI(); sfxTry("bot"); playVoice("v_try"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fb.className = "feedback try"; fb.textContent = "다시 세어 봐요!"; }
       };
       return btn;
     }
@@ -1409,10 +1457,12 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     var seq = []; for (var i=0;i<5;i++) seq.push(start + i*step);
     var ans = seq[missIdx], minV = Math.min.apply(null, seq), maxV = Math.max.apply(null, seq);
     var ph = buildPromptHead(guide, title, hint); stage.appendChild(ph.el);
+    attachVoiceBtn(ph.el, step < 0 ? "v_seq_down" : step >= 2 ? "v_seq_skip" : "v_seq");
+    stage.appendChild(el("div", "step-cue", step > 0 ? ("+" + step + " ▶  +" + step + " ▶  +" + step) : ("◀ −1  ◀ −1  ◀ −1")));
     var row = el("div", "track-row"), blankPad = null;
     for (var j=0;j<5;j++) { var pd = el("div", "pad-box" + (j===missIdx?" blank":""), j===missIdx?"?":String(seq[j])); if (j===missIdx) blankPad = pd; row.appendChild(pd); }
     stage.appendChild(row);
-    var lane = el("div", "runner-lane"), bar = el("div", "runner-bar", "출발!"); lane.appendChild(bar); stage.appendChild(lane);
+    var lane = el("div", "runner-lane"), bar = el("div", "runner-bar", "GO!"); lane.appendChild(bar); stage.appendChild(lane);
     var fb = el("div", "feedback", nextGoalText("bot")); stage.appendChild(fb);
     var spread = Math.abs(step)>=5?10:Math.abs(step)>=2?6:4;
     var grid = el("div", "choice-grid cols-4");
@@ -1421,7 +1471,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
       btn.onclick = function () {
         if (locked) return;
         if (num === ans) { locked = true; btn.classList.add("correct"); blankPad.textContent = String(ans); blankPad.classList.remove("blank"); blankPad.classList.add("solved"); bar.classList.add("go"); sfxLaunch(); celebrateCorrect("bot", ph.ava, fb, "부웅—! " + ans + "번 출발 성공!", renderBotSeq); }
-        else { streaks.bot = 0; updateScoreUI(); sfxTry("bot"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fb.className = "feedback try"; fb.textContent = step > 0 ? step + "씩 더 커져요!" : "1씩 작아져요!"; }
+        else { streaks.bot = 0; updateScoreUI(); sfxTry("bot"); playVoice("v_try"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fb.className = "feedback try"; fb.textContent = step > 0 ? step + "씩 더 커져요!" : "1씩 작아져요!"; }
       };
       grid.appendChild(btn);
     });
