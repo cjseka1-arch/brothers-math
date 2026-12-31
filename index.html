@@ -860,29 +860,59 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
     return { card: null, gain: totalGain, bonus: bonus };
   }
 
-  /* ---- Real Korean Voice Guidance (works offline for 6-year-old pre-reader!) ---- */
-  var curVoice = null;
-  var activeVoiceBtn = null;
+  /* ---- Real Korean Voice Guidance (single 252KB sprite -> 67 files total, zero lag!) ---- */
+  var SPRITE_MAP = {"v_count":[0.0,4.13],"v_count_add":[4.38,3.76],"v_more":[8.39,1.68],"v_less":[10.32,1.68],"v_seq":[12.25,2.62],"v_seq_down":[15.12,3.07],"v_seq_skip":[18.44,3.71],"v_good":[22.4,1.96],"v_try":[24.61,2.39],"v_newbot":[27.25,3.55],"c_1":[31.05,0.31],"c_2":[31.61,0.32],"c_3":[32.18,0.39],"c_4":[32.82,0.33],"c_5":[33.4,0.37],"c_6":[34.02,0.29],"c_7":[34.56,0.42],"c_8":[35.23,0.44],"c_9":[35.92,1.1],"c_10":[37.27,0.51],"c_11":[38.03,0.8],"c_12":[39.08,1.08],"c_13":[40.41,0.56],"c_14":[41.22,0.66],"c_15":[42.13,0.64]};
+  var spriteAudio = null, spriteTimer = null, spriteBuf = null, spriteLoading = false;
+  var curSource = null, activeVoiceBtn = null;
   var VOICE_SVG = '<svg class="ico" style="width:28px;height:28px" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 010 7"/><path d="M18.5 5.5a9 9 0 010 13"/></svg>';
   function stopVoice() {
-    if (curVoice) { try { curVoice.pause(); curVoice.currentTime = 0; } catch (e) {} curVoice = null; }
+    if (spriteTimer) { clearTimeout(spriteTimer); spriteTimer = null; }
+    if (curSource) { try { curSource.stop(); } catch (e) {} curSource = null; }
+    if (spriteAudio) { try { spriteAudio.pause(); } catch (e) {} }
     if (activeVoiceBtn) { activeVoiceBtn.classList.remove("speaking"); activeVoiceBtn = null; }
+  }
+  function loadSpriteBuf() {
+    if (spriteBuf || spriteLoading) return;
+    var ctx = getCtx(); if (!ctx || !window.fetch) return;
+    spriteLoading = true;
+    fetch("audio/voice_sprite.mp3").then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+      return ctx.decodeAudioData(ab);
+    }).then(function (buf) { spriteBuf = buf; spriteLoading = false; }).catch(function () { spriteLoading = false; });
   }
   function playVoice(name, btn) {
     if (!lsGetBool("bm_sound", true)) return;
+    var seg = SPRITE_MAP[name]; if (!seg) return;
     stopVoice();
+    if (btn) { activeVoiceBtn = btn; btn.classList.add("speaking"); }
+    var ctx = getCtx();
+    if (ctx && spriteBuf) {
+      try {
+        if (ctx.state === "suspended") ctx.resume();
+        var src = ctx.createBufferSource(); src.buffer = spriteBuf; src.connect(ctx.destination);
+        curSource = src;
+        src.start(0, seg[0], seg[1] + 0.05);
+        spriteTimer = setTimeout(function () {
+          if (activeVoiceBtn === btn && btn) { btn.classList.remove("speaking"); activeVoiceBtn = null; }
+        }, Math.round((seg[1] + 0.1) * 1000));
+        return;
+      } catch (e) {}
+    }
+    loadSpriteBuf();
     try {
-      var a = new Audio("audio/" + name + ".mp3");
-      curVoice = a;
-      if (btn) { activeVoiceBtn = btn; btn.classList.add("speaking"); }
-      a.onended = a.onerror = function () {
-        if (activeVoiceBtn === btn && btn) { btn.classList.remove("speaking"); activeVoiceBtn = null; }
+      if (!spriteAudio) { spriteAudio = new Audio("audio/voice_sprite.mp3"); spriteAudio.preload = "auto"; }
+      var startAt = seg[0], durMs = Math.round((seg[1] + 0.06) * 1000);
+      var fire = function () {
+        try { spriteAudio.currentTime = startAt; } catch (e) {}
+        var p = spriteAudio.play();
+        if (p && p.catch) p.catch(function () { if (activeVoiceBtn === btn && btn) { btn.classList.remove("speaking"); activeVoiceBtn = null; } });
+        spriteTimer = setTimeout(function () {
+          try { spriteAudio.pause(); } catch (e) {}
+          if (activeVoiceBtn === btn && btn) { btn.classList.remove("speaking"); activeVoiceBtn = null; }
+        }, durMs);
       };
-      var p = a.play();
-      if (p && p.catch) p.catch(function () {
-        if (btn) btn.classList.remove("speaking");
-      });
-    } catch (e) {}
+      if (spriteAudio.readyState >= 1) fire();
+      else { spriteAudio.addEventListener("loadedmetadata", fire, { once: true }); spriteAudio.load(); }
+    } catch (e) { if (btn) btn.classList.remove("speaking"); }
   }
   function attachVoiceBtn(headEl, clipName) {
     var vb = el("button", "voice-btn", ""); vb.type = "button";
@@ -1567,7 +1597,7 @@ body.mode-bot .stage { background: linear-gradient(180deg, rgba(38, 55, 82, 0.70
 
   /* ---- Events ---- */
   document.getElementById("enter-sea").addEventListener("click", function () { sfxBubblePop(2); goScreen("sea"); });
-  document.getElementById("enter-bot").addEventListener("click", function () { sfxTransform(); goScreen("bot"); });
+  document.getElementById("enter-bot").addEventListener("click", function () { loadSpriteBuf(); sfxTransform(); goScreen("bot"); });
   document.querySelectorAll("[data-go='home']").forEach(function (b) { b.addEventListener("click", function () { sfxBubblePop(0); goScreen("home"); }); });
   document.querySelectorAll("[data-sea-tab]").forEach(function (b) { b.addEventListener("click", function () { sfxBubblePop(1); renderSeaTab(b.dataset.seaTab); }); });
   document.querySelectorAll("[data-bot-tab]").forEach(function (b) { b.addEventListener("click", function () { sfxBotCount(4); renderBotTab(b.dataset.botTab); }); });
