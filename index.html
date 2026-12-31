@@ -89,6 +89,19 @@ body.mode-home { background: linear-gradient(160deg, #083d54 0%, #12283d 52%, #1
 }
 .streak-pill.show { display: inline-flex; }
 .score-pill.bump { animation: popScale 0.36s ease; }
+.score-pill.drop {
+  animation: dropShake 0.4s ease;
+  background: rgba(255, 86, 86, 0.42);
+  border-color: rgba(255, 165, 165, 0.85);
+  color: #ffd0d0;
+}
+
+@keyframes dropShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px) scale(0.95); }
+  50% { transform: translateX(5px) scale(0.95); }
+  80% { transform: translateX(-3px); }
+}
 
 @keyframes popScale {
   0% { transform: scale(1); }
@@ -1434,6 +1447,22 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
     return { card: null, gain: totalGain, bonus: bonus, starBonus: starBonus, lucky2x: lucky2x, fever: feverMult > 1, startedFever: startedFever, gotChest: gotChest };
   }
 
+  function penalizeWrong(mode) {
+    streaks[mode] = 0;
+    if (mode !== "sea") { updateScoreUI(); return { lost: 0, text: "" }; }
+    var penMap = { 1: 1, 2: 2, 3: 3 };
+    var want = penMap[getDiff(mode)] || 1;
+    var actual = Math.min(want, getSpare(mode));
+    if (actual > 0) {
+      var cur = lsGetInt("bm_sea_pearls", 0);
+      lsSet("bm_sea_pearls", Math.max(getSpent(mode), cur - actual));
+    }
+    updateScoreUI();
+    var p = document.getElementById("sea-pill");
+    if (p && actual > 0) { p.classList.remove("bump", "drop"); void p.offsetWidth; p.classList.add("drop"); }
+    return { lost: actual, text: actual > 0 ? " · 진주 −" + actual : "" };
+  }
+
   /* ---- Real Korean Voice Guidance (single sprite -> 38 clips, 73 files total!) ---- */
   var SPRITE_MAP = {"v_count":[0.0,4.13],"v_count_add":[4.38,3.76],"v_more":[8.39,1.68],"v_less":[10.32,1.68],"v_seq":[12.25,2.62],"v_seq_down":[15.12,3.07],"v_seq_skip":[18.44,3.71],"v_good":[22.4,1.96],"v_try":[24.61,2.39],"v_newbot":[27.25,3.55],"c_1":[31.05,0.31],"c_2":[31.61,0.32],"c_3":[32.18,0.39],"c_4":[32.82,0.33],"c_5":[33.4,0.37],"c_6":[34.02,0.29],"c_7":[34.56,0.42],"c_8":[35.23,0.44],"c_9":[35.92,1.1],"c_10":[37.27,0.51],"c_11":[38.03,0.8],"c_12":[39.08,1.08],"c_13":[40.41,0.56],"c_14":[41.22,0.66],"c_15":[42.13,0.64],"v_split5":[43.02,5.6],"v_split10":[48.87,3.57],"v_b_fire":[52.69,1.87],"v_b_police":[54.81,1.92],"v_b_excavator":[56.98,1.84],"v_b_dump":[59.07,1.96],"v_b_racer":[61.28,1.91],"v_b_rocket":[63.44,1.6],"v_b_evo":[65.29,3.52],"v_fever":[69.06,2.28],"v_chest":[71.59,2.57],"v_boss":[74.41,2.85],"v_win":[77.51,2.65]};
   var spriteAudio = null, spriteTimer = null, spriteBuf = null, spriteLoading = false;
@@ -2107,13 +2136,13 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
             activeTimer = setTimeout(renderSeaBossRound, 780);
           }
         } else {
-          bs.heroHp--; streaks.sea = 0; updateScoreUI();
+          locked = true; bs.heroHp--; var bp = penalizeWrong("sea");
           sfxTry("sea"); hF.ava.classList.add("hit"); btn.classList.add("wrong");
           if (bs.heroHp <= 0) {
-            fb.className = "feedback try"; fb.textContent = "아쉽다! 다시 도전해 보자!";
+            fb.className = "feedback try"; fb.textContent = "아쉽다!" + bp.text + " 다시 도전해 보자!";
             activeTimer = setTimeout(startSeaBoss, 1100);
           } else {
-            fb.className = "feedback try"; fb.textContent = "빗나갔다! 정답: " + item.ans + " (남은 방패 " + bs.heroHp + ")";
+            fb.className = "feedback try"; fb.textContent = "빗나갔다! 정답: " + item.ans + " (남은 방패 " + bs.heroHp + ")" + bp.text;
             activeTimer = setTimeout(renderSeaBossRound, 1050);
           }
         }
@@ -2192,9 +2221,9 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
           if (barB) barB.style.width = ((ans / target) * 100) + "%";
           celebrateCorrect("sea", ph.ava, fb, a + " + " + ans + " = " + target + "!", renderSeaTen);
         } else {
-          streaks.sea = 0; updateScoreUI(); sfxTry("sea");
+          var tp = penalizeWrong("sea"); sfxTry("sea");
           btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350);
-          fb.className = "feedback try"; fb.textContent = "조금 아쉽네! 다시 계산해 볼까요?";
+          fb.className = "feedback try"; fb.textContent = "조금 아쉽네! 다시 계산해 볼까요?" + tp.text;
         }
       };
       grid.appendChild(btn);
@@ -2223,7 +2252,7 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
         btn.onclick = function () {
           if (locked) return;
           if (val === cAns) { locked = true; btn.classList.add("correct"); celebrateCorrect("sea", phC.ava, fbC, cAns + " 정확해요!", renderSeaStory); }
-          else { streaks.sea = 0; updateScoreUI(); sfxTry("sea"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fbC.className = "feedback try"; fbC.textContent = "짧은 바늘이 가리키는 숫자를 보세요!"; }
+          else { var cp = penalizeWrong("sea"); sfxTry("sea"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fbC.className = "feedback try"; fbC.textContent = "짧은 바늘이 가리키는 숫자를 보세요!" + cp.text; }
         };
         gC.appendChild(btn);
       });
@@ -2256,8 +2285,8 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
     } else {
       var k = Math.random();
       if (k < 0.45) { var x=randInt(6,12), y=randInt(4,9), z=randInt(3,8); ans=x+y-z; q="세 수 탐험! " + x + "→+" + y + "→−" + z; eqText=x+" + "+y+" − "+z+" ="; hintLine="앞에서부터 차례대로!"; }
-      else if (k < 0.75) { var p=randInt(18,39), qn=randInt(6,19); ans=p+qn; q="두 자리 더하기! 도전 진주 +4"; eqText=p+" + "+qn+" ="; hintLine="십의 자리·일의 자리 따로!"; }
-      else { var big=randInt(25,48), sub=randInt(7,19); ans=big-sub; q="두 자리 빼기! 도전 진주 +4"; eqText=big+" − "+sub+" ="; hintLine="빌림을 조심해서 계산!"; }
+      else if (k < 0.75) { var p=randInt(18,39), qn=randInt(6,19); ans=p+qn; q="두 자리 더하기! 도전 진주 +3"; eqText=p+" + "+qn+" ="; hintLine="십의 자리·일의 자리 따로!"; }
+      else { var big=randInt(25,48), sub=randInt(7,19); ans=big-sub; q="두 자리 빼기! 도전 진주 +3"; eqText=big+" − "+sub+" ="; hintLine="빌림을 조심해서 계산!"; }
     }
     var ph = buildPromptHead(guide, q, hintLine); stage.appendChild(ph.el); if (bg) stage.appendChild(bg);
     var eq = el("div", "eq-box"); eq.appendChild(el("span", "", eqText)); var blank = el("span", "eq-blank", "?"); eq.appendChild(blank); stage.appendChild(eq);
@@ -2268,7 +2297,7 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
       btn.onclick = function () {
         if (locked) return;
         if (num === ans) { locked = true; btn.classList.add("correct"); blank.textContent = String(ans); blank.classList.add("solved"); celebrateCorrect("sea", ph.ava, fb, "정답! " + ans + " 맞았어요!", renderSeaStory); }
-        else { streaks.sea = 0; updateScoreUI(); sfxTry("sea"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fb.className = "feedback try"; fb.textContent = "천천히 다시 한 번!"; }
+        else { var sp = penalizeWrong("sea"); sfxTry("sea"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fb.className = "feedback try"; fb.textContent = "천천히 다시 한 번!" + sp.text; }
       };
       grid.appendChild(btn);
     });
@@ -2309,7 +2338,7 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
       btn.onclick = function () {
         if (locked) return;
         if (askMore ? (pair[0] > ov) : (pair[0] < ov)) { locked = true; btn.classList.add("correct"); celebrateCorrect("sea", ph.ava, fb, L[0] + (L[0]>R[0]?" > ":" < ") + R[0] + " 정답!", renderSeaCompare); }
-        else { streaks.sea = 0; updateScoreUI(); sfxTry("sea"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fb.className = "feedback try"; fb.textContent = "두 값을 다시 비교해 볼까요?"; }
+        else { var cmp = penalizeWrong("sea"); sfxTry("sea"); btn.classList.add("wrong"); setTimeout(function () { btn.classList.remove("wrong"); }, 350); fb.className = "feedback try"; fb.textContent = "두 값을 다시 비교해 볼까요?" + cmp.text; }
       };
       return btn;
     }
