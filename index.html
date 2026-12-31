@@ -1783,16 +1783,28 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
     }
   }
 
+  function guguRewardFor(dan, diff) {
+    if (dan === 2 || dan === 3) return diff === 1 ? 1 : diff === 2 ? 2 : 3;
+    if (dan === 4 || dan === 5) return diff === 1 ? 2 : diff === 2 ? 3 : 4;
+    return diff === 1 ? 4 : diff === 2 ? 5 : 6;
+  }
+
   function syncDiffUI(mode) {
     var d = getDiff(mode);
-    var guguLabels = { 1: "쉬움 +4", 2: "보통 +5", 3: "도전 +6" };
     var baseLabels = { 1: "쉬움 +1", 2: "보통 +2", 3: "도전 +3" };
     var useGugu = (mode === "sea" && seaTab === "gugu");
+    var savedDan = useGugu ? lsGetInt("bm_sea_gugu_dan", 0) : 0;
+    if (savedDan !== 0 && (savedDan < 2 || savedDan > 9)) savedDan = 0;
     document.querySelectorAll("#" + mode + "-diff .diff-btn").forEach(function (b) {
       var v = parseInt(b.dataset.d, 10);
       b.classList.toggle("active", v === d);
       b.classList.toggle("hard", v === 3 && v === d);
-      b.textContent = (useGugu ? guguLabels : baseLabels)[v] || b.textContent;
+      if (useGugu) {
+        var name = v === 1 ? "쉬움" : v === 2 ? "보통" : "도전";
+        b.textContent = name + " +" + guguRewardFor(savedDan, v);
+      } else {
+        b.textContent = baseLabels[v] || b.textContent;
+      }
     });
   }
 
@@ -2433,10 +2445,10 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
   function renderSeaGugu() {
     var stage = document.getElementById("sea-stage"); stage.innerHTML = "";
     var diff = getDiff("sea");
-    var gRewardMap = { 1: 4, 2: 5, 3: 6 };
-    var gReward = gRewardMap[diff] || 4;
     var savedDan = lsGetInt("bm_sea_gugu_dan", 0);
     if (savedDan !== 0 && (savedDan < 2 || savedDan > 9)) savedDan = 0;
+    var gReward = guguRewardFor(savedDan, diff);
+    syncDiffUI("sea");
     var guide = getPartnerCard("sea") || pick(SEA_CARDS);
     var locked = false;
 
@@ -2485,15 +2497,22 @@ body.theme-galaxy.mode-sea, body.theme-galaxy.mode-bot { background: linear-grad
 
     var qText = (savedDan > 0 ? savedDan + "단! " : "")
       + (diff === 3 && isFactor ? "빈칸에 들어갈 숫자는?" : (a + " × " + b + " 얼마일까요?"));
-    var hintSub = diff === 1 ? "2~5단 구구단 · 똑같은 수 묶음!"
+    var hintSub = savedDan === 2 || savedDan === 3 ? (savedDan + "단 연습 · 높은 단 풀면 진주 팍팍!")
+      : savedDan === 4 || savedDan === 5 ? (savedDan + "단 연습 · 6~9단은 진주가 더 커요!")
+      : savedDan >= 6 ? (savedDan + "단 고득점! 진주 보너스 크게 받기!")
+      : diff === 1 ? "2~5단 구구단 · 똑같은 수 묶음!"
       : diff === 2 ? "2~9단 구구단 · 6·7·8·9단 집중!"
       : (isFactor ? "거꾸로 구구단! 몇 번 곱해야 할까요?" : "2~9단 전체 도전!");
     var ph = buildPromptHead(guide, qText, hintSub);
     stage.appendChild(ph.el);
 
     var metaRow = el("div", "gugu-meta-row");
+    var tierTag = (savedDan === 2 || savedDan === 3) ? "2~3단"
+      : (savedDan === 4 || savedDan === 5) ? "4~5단"
+      : savedDan >= 6 ? "6~9단 최고 보상!"
+      : "전체 섞기";
     var badge = el("span", "gugu-badge" + (diff === 3 ? " hard" : ""),
-      "✖️ 구구단 전용 · 정답 진주 +" + gReward + " / 오답 −" + gReward);
+      "✖️ " + tierTag + " · 정답 진주 +" + gReward + " / 오답 −" + gReward);
     metaRow.appendChild(badge);
     stage.appendChild(metaRow);
 
